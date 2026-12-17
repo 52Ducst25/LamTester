@@ -117,10 +117,15 @@ namespace LamTester.Modules
             return l;
         }
 
-        protected Label AddHint(string text)
+        /// <summary>Chữ hướng dẫn do Admin soạn (có thể in đậm, màu...).</summary>
+        protected void AddText(string text, Font font, Color color)
         {
-            if (string.IsNullOrWhiteSpace(text)) return null;
-            return AddWrapLabel(text, Theme.Base, Theme.Muted);
+            Body.Controls.Add(UiUtil.TextBlock(text, font, color));
+        }
+
+        protected void AddHint(string text)
+        {
+            if (!string.IsNullOrWhiteSpace(text)) AddText(text, Theme.Base, Theme.Muted);
         }
 
         protected FlowLayoutPanel AddRow()

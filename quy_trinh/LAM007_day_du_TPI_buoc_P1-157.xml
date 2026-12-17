@@ -1138,11 +1138,6 @@ SA OFF</Items>
       <Text>Turn ON the Power Supply.</Text>
       <StopOnFail>false</StopOnFail>
       <Modules>
-        <StepModule xsi:type="InstructionModule">
-          <Text>TRƯỚC KHI TEST FPGA (U32 đã từng nổ ở mục 9.4): không có jumper nào trên J13, J14, J16; không kẹp dây chờ nào; que đo không chạm board.</Text>
-          <Style>Warning</Style>
-          <RequireAck>true</RequireAck>
-        </StepModule>
         <StepModule xsi:type="ChecklistModule">
           <Title>Kiểm tra trước 9.4</Title>
           <Items>Không có jumper trên J13, J14, J16

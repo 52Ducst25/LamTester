@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Drawing.Design;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Serialization;
@@ -11,12 +12,11 @@ using LamTester.UI;
 
 namespace LamTester.Modules
 {
-    [ModuleInfo("DMM measurement", "The program reads the value from a DMM (Keithley, OWON, BK Precision...). PASS when it is within Min–Max.", Order = 20)]
-    public class DmmModule : StepModule
+    [ModuleInfo("DMM", "The program reads the value from your DMM. PASS when it is within Min–Max. Select your model: Keithley, OWON, BK Precision...", Order = 2, Group = ModuleGroups.Equipment)]
+    public class DmmModule : InstrumentModule
     {
         public DmmModule()
         {
-            Instrument = "DMM1";
             Function = DmmFunction.VoltageDC;
             Range = "";
             Label = "Voltage";
@@ -30,48 +30,62 @@ namespace LamTester.Modules
             AutoRun = false;
         }
 
-        [Category("1. DMM"), DisplayName("Instrument"), Description("Name of the DMM in Settings > Instruments."), TypeConverter(typeof(InstrumentAliasConverter))]
-        public string Instrument { get; set; }
+        [XmlIgnore, Browsable(false)]
+        public override InstrumentKind? Kind
+        {
+            get { return InstrumentKind.DMM; }
+        }
 
-        [Category("1. DMM"), DisplayName("Function"), Description("What the DMM measures.")]
+        [Category("2. What to measure"), DisplayName("Function"), RefreshProperties(RefreshProperties.All), TypeConverter(typeof(EnumTextConverter)), Description("What the DMM measures.")]
         public DmmFunction Function { get; set; }
 
-        [Category("1. DMM"), DisplayName("Range"), Description("Empty = auto range (normal). Or a fixed range in V / A / Ω, for example 10.")]
-        public string Range { get; set; }
-
-        [Category("2. Content"), DisplayName("Measurement name"), Description("Example: J13 pin 5 to pin 14")]
+        [Category("2. What to measure"), DisplayName("Measurement name"), Description("Shown to the operator and written to the log. Example: J13 pin 5 to pin 14")]
         public string Label { get; set; }
 
-        [Category("2. Content"), DisplayName("How to measure"), Description("Example: red probe pin 5, black probe pin 14")]
+        [Category("2. What to measure"), DisplayName("How to measure"), Editor(typeof(RichTextEditor), typeof(UITypeEditor)),
+         Description("Help for the operator. Example: red probe pin 5, black probe pin 14. Press ... for bold, colours and symbols.")]
         public string Hint { get; set; }
 
-        [Category("3. Limits"), DisplayName("Unit"), Description("Unit of Min, Max and the result: mV, V, kΩ, µA... Empty = V, A, Ω, Hz, s, F or °C."), TypeConverter(typeof(DmmUnitConverter))]
-        public string Unit { get; set; }
-
-        [Category("3. Limits"), DisplayName("Min")]
+        [Category("3. PASS / FAIL"), DisplayName("Min")]
         public double Min { get; set; }
 
-        [Category("3. Limits"), DisplayName("Max")]
+        [Category("3. PASS / FAIL"), DisplayName("Max")]
         public double Max { get; set; }
 
-        [Category("3. Limits"), DisplayName("Open circuit (OL) is PASS"), Description("True: PASS when the DMM shows overload, for example when two points must NOT be connected.")]
+        [Category("3. PASS / FAIL"), DisplayName("Unit"), Description("Unit of Min, Max and the result: mV, V, kΩ, µA... Empty = V, A, Ω, Hz, s, F or °C."), TypeConverter(typeof(DmmUnitConverter))]
+        public string Unit { get; set; }
+
+        [Category("3. PASS / FAIL"), DisplayName("Open circuit (OL) is PASS"), Description("True: PASS when the DMM shows overload, for example when two points must NOT be connected.")]
         public bool OpenIsPass { get; set; }
 
-        [Category("4. Timing"), DisplayName("Settling time (ms)"), Description("Wait before the first reading.")]
+        [Category("4. Timing and range"), DisplayName("Settling time (ms)"), Description("Wait before the first reading.")]
         public int SettleMs { get; set; }
 
-        [Category("4. Timing"), DisplayName("Max wait for the limits (ms)"),
+        [Category("4. Timing and range"), DisplayName("Max wait for the limits (ms)"),
          Description("0 = one reading. Example 5000 = keep measuring for up to 5 s until the value is within the limits (a voltage that rises slowly).")]
         public int WaitMs { get; set; }
 
-        [Category("5. Run"), DisplayName("Run automatically"),
+        [Category("4. Timing and range"), DisplayName("Range"), Description("Empty = auto range (normal). Or a fixed range in V / A / Ω, for example 10.")]
+        public string Range { get; set; }
+
+        [Category("4. Timing and range"), DisplayName("Run automatically"),
          Description("False: the operator holds the probes and presses MEASURE. True: measures by itself when the modules above are done (probes fixed in a test jig).")]
         public bool AutoRun { get; set; }
 
-        [XmlIgnore, Browsable(false)]
-        public override InstrumentNeed Needs
+        public override bool Shows(string property)
         {
-            get { return new InstrumentNeed(Instrument, InstrumentKind.DMM); }
+            // hở mạch chỉ có nghĩa khi đo điện trở / thông mạch / diode
+            if (property == "OpenIsPass") return OpenIsPass || Hardware.Instruments.Instrument.BaseUnit(Function) == "Ω" || Function == DmmFunction.Diode;
+            return true;
+        }
+
+        public override string Problem()
+        {
+            double scale;
+            string p = base.Problem();
+            if (p != null) return p;
+            if (Min > Max) return "measurement '" + Label + "' has Min > Max.";
+            return TryScale(ShownUnit, Hardware.Instruments.Instrument.BaseUnit(Function), out scale) ? null : "the unit '" + Unit + "' cannot be used for " + UiUtil.EnumText(Function) + ".";
         }
 
         /// <summary>Đơn vị ghi trong giới hạn và kết quả.</summary>
@@ -114,7 +128,7 @@ namespace LamTester.Modules
 
         public override string Summary()
         {
-            return Instrument + ": " + UiUtil.Shorten(Label, 40) + "  (" + UiUtil.EnumText(Function) + ")  [" + (OpenIsPass ? "OL, or " : "") + InstrumentView.Limits(Min, Max, ShownUnit) + "]";
+            return NameShown + ": " + UiUtil.Shorten(Label, 40) + "  (" + UiUtil.EnumText(Function) + ")  [" + (OpenIsPass ? "OL, or " : "") + InstrumentView.Limits(Min, Max, ShownUnit) + "]";
         }
 
         public override ModuleView CreateView(RunContext ctx)

@@ -14,7 +14,7 @@ using LamTester.UI;
 
 namespace LamTester.Modules
 {
-    [ModuleInfo("COM command to the UUT", "Opens Termite on the UUT COM port, types the command, reads the reply from Termite and compares it with the expected pattern.", Order = 8)]
+    [ModuleInfo("COM command to the UUT", "Opens Termite on the UUT COM port, types the command, reads the reply from Termite and compares it with the expected pattern.", Order = 21, Group = ModuleGroups.Commands)]
     public class SerialCommandModule : StepModule
     {
         public SerialCommandModule()

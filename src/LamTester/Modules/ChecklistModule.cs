@@ -9,7 +9,7 @@ using LamTester.UI;
 
 namespace LamTester.Modules
 {
-    [ModuleInfo("Checklist", "List of things to do (set switches, jumpers, plugs...). All items must be ticked to continue.", Order = 2)]
+    [ModuleInfo("Checklist", "List of things to do (set switches, jumpers, plugs...). All items must be ticked to continue.", Order = 13, Group = ModuleGroups.Operator)]
     public class ChecklistModule : StepModule
     {
         public ChecklistModule()

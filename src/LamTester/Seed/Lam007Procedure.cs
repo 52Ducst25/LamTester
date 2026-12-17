@@ -155,7 +155,6 @@ namespace LamTester.Seed
             b.Step("67", "Turn OFF switch SE and SA.")
                 .Check("SE OFF", "SA OFF");
             b.Step("68", "Turn ON the Power Supply.")
-                .Warn("BEFORE THE FPGA TEST (U32 has been blown in section 9.4 before): no jumper on J13, J14, J16; no flying wire clipped; no probe touching the board.")
                 .Checklist("Check before section 9.4",
                     "No jumper on J13, J14, J16",
                     "Flying wires INTLK and VAC insulated, not clipped",

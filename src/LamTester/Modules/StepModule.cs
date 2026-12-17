@@ -19,12 +19,23 @@ namespace LamTester.Modules
             Name = name;
             Description = description;
             Order = 100;
+            Group = "Other";
         }
 
         public string Name { get; private set; }
         public string Description { get; private set; }
         /// <summary>Thứ tự trong hộp công cụ.</summary>
         public int Order { get; set; }
+        /// <summary>Nhóm trong hộp công cụ. Các module cùng nhóm phải có Order liền nhau.</summary>
+        public string Group { get; set; }
+    }
+
+    /// <summary>Tên các nhóm trong hộp công cụ.</summary>
+    public static class ModuleGroups
+    {
+        public const string Equipment = "Power supply, DMM, electronic load";
+        public const string Operator = "Done by the operator";
+        public const string Commands = "Commands and waiting";
     }
 
     /// <summary>
@@ -37,8 +48,9 @@ namespace LamTester.Modules
     ///      Constructor không tham số đặt giá trị mặc định.
     ///   3. Override CreateView(): trả về 1 class kế thừa ModuleView (giao diện khi chạy test).
     ///   Không cần sửa chỗ nào khác: module tự hiện trong trình sửa và tự lưu/đọc XML.
-    ///   Xem ConfirmModule.cs làm mẫu đơn giản nhất.
+    ///   Xem ConfirmModule.cs làm mẫu đơn giản nhất. Module dùng thiết bị đo: kế thừa InstrumentModule (xem DmmModule.cs).
     /// </summary>
+    [TypeConverter(typeof(ModuleConverter))]
     public abstract class StepModule
     {
         /// <summary>Tạo giao diện khi chạy test.</summary>
@@ -48,6 +60,18 @@ namespace LamTester.Modules
         public virtual string Summary()
         {
             return ModuleRegistry.NameOf(GetType());
+        }
+
+        /// <summary>Mục này có hiện trong bảng thuộc tính không. Mục không có tác dụng với lựa chọn hiện tại thì ẩn đi cho gọn. property = tên trong code.</summary>
+        public virtual bool Shows(string property)
+        {
+            return true;
+        }
+
+        /// <summary>Module còn thiếu hoặc sai gì (tiếng Anh, hiện khi lưu quy trình). null = đủ.</summary>
+        public virtual string Problem()
+        {
+            return null;
         }
 
         [XmlIgnore, Browsable(false)]
@@ -67,6 +91,22 @@ namespace LamTester.Modules
         public virtual InstrumentNeed Needs
         {
             get { return null; }
+        }
+    }
+
+    /// <summary>Bảng thuộc tính của module: chỉ hiện các mục mà StepModule.Shows cho phép.</summary>
+    public class ModuleConverter : TypeConverter
+    {
+        public override bool GetPropertiesSupported(ITypeDescriptorContext context)
+        {
+            return true;
+        }
+
+        public override PropertyDescriptorCollection GetProperties(ITypeDescriptorContext context, object value, Attribute[] attributes)
+        {
+            PropertyDescriptorCollection all = TypeDescriptor.GetProperties(value, attributes, true);
+            var m = value as StepModule;
+            return m == null ? all : new PropertyDescriptorCollection(all.Cast<PropertyDescriptor>().Where(p => m.Shows(p.Name)).ToArray());
         }
     }
 
@@ -92,6 +132,7 @@ namespace LamTester.Modules
         public string Name { get; set; }
         public string Description { get; set; }
         public int Order { get; set; }
+        public string Group { get; set; }
 
         public StepModule Create()
         {
@@ -130,6 +171,7 @@ namespace LamTester.Modules
                 mt.Name = info != null ? info.Name : t.Name;
                 mt.Description = info != null ? info.Description : "";
                 mt.Order = info != null ? info.Order : 1000;
+                mt.Group = info != null ? info.Group : "Other";
                 list.Add(mt);
             }
             return list.OrderBy(m => m.Order).ThenBy(m => m.Name).ToList();

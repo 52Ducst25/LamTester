@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -66,6 +67,10 @@ namespace LamTester
                 SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
                 Control.CheckForIllegalCrossThreadCalls = true; // đụng vào giao diện từ luồng nền = lỗi ngay, không phải lúc được lúc không
                 if (part == "ui") { UiRun(); return _fails; }
+                PictureTests();
+                if (part == "pic") return _fails;
+                EditingTests();
+                if (part == "edit") return _fails;
                 InstrumentTests();
                 if (part == "inst") return _fails;
                 PowerOnTests();
@@ -1460,12 +1465,15 @@ namespace LamTester
 
             // ===== Công nhân tự tạo tài khoản (máy chạy độc lập)
             Session.CurrentUser = null;
-            bool sentU = UserRepo.Register("opU", "opU1");
+            bool sentU = UserRepo.Register("opU", "Công nhân", "opU1");
             User opU = UserRepo.Authenticate("opU", "opU1");
-            string dupError = null, shortError = null;
-            try { UserRepo.Register("OPU", "opU1"); } catch (ArgumentException ex) { dupError = ex.Message; }
-            try { UserRepo.Register("opU2", "123"); } catch (ArgumentException ex) { shortError = ex.Message; }
-            Check(sentU && opU != null && !opU.IsAdmin && opU.Role == Roles.Operator && dupError != null && shortError != null,
+            string dupError = null, shortError = null, noName = null;
+            try { UserRepo.Register("opU3", "  ", "opU3"); } catch (ArgumentException ex) { noName = ex.Message; }
+            Check(noName != null && UserRepo.Find("opU3") == null && opU != null && opU.FullName == "Công nhân",
+                "Tạo tài khoản: bắt buộc nhập tên, tên được lưu cùng Operation ID (" + noName + ")");
+            try { UserRepo.Register("OPU", "Công nhân", "opU1"); } catch (ArgumentException ex) { dupError = ex.Message; }
+            try { UserRepo.Register("opU2", "Công nhân", "123"); } catch (ArgumentException ex) { shortError = ex.Message; }
+            Check(sentU && opU != null && !opU.IsAdmin && opU.Role == Roles.Operator && dupError != null && dupError.Contains("Công nhân") && shortError != null,
                 "Tự tạo tài khoản: luôn là Operator; trùng tên / mật khẩu ngắn bị từ chối (" + dupError + " / " + shortError + ")");
 
             // ===== Màn hình đăng nhập + tạo tài khoản
@@ -1480,6 +1488,7 @@ namespace LamTester
             Pump(300);
             var login = Find<LoginPage>(main);
             ((TextBox)PrivateField(login, "_newUser")).Text = "opForm";
+            ((TextBox)PrivateField(login, "_newName")).Text = "Nguyen Van Thu";
             ((TextBox)PrivateField(login, "_newPwd")).Text = "form1";
             ((TextBox)PrivateField(login, "_newPwd2")).Text = "form2";
             Button createButton = FindButton(login, "CREATE ACCOUNT");
@@ -1492,7 +1501,7 @@ namespace LamTester
             while (swCreate.ElapsedMilliseconds < 15000 && ((ComboBox)PrivateField(login, "_user")).Text != "opForm") Pump(50);
             Note("Tạo tài khoản trên màn hình mất " + swCreate.ElapsedMilliseconds + " ms");
             User opForm = UserRepo.Authenticate("opForm", "form1");
-            Check(mismatch && opForm != null && opForm.Role == Roles.Operator && ((ComboBox)PrivateField(login, "_user")).Text == "opForm",
+            Check(mismatch && opForm != null && opForm.FullName == "Nguyen Van Thu" && opForm.Role == Roles.Operator && ((ComboBox)PrivateField(login, "_user")).Text == "opForm",
                 "Màn hình đăng nhập: tạo tài khoản được, 2 mật khẩu khác nhau thì báo lỗi");
             Shot(main, "21_login_account_created");
 
@@ -1683,6 +1692,14 @@ namespace LamTester
             // ===== File log: tiếng Anh, có WO, có giá trị chấp nhận
             long done = FinishedRun("SN-U-002", "WO0029289", "opU");
             string logText = File.ReadAllText(TestLog.PathOf(RunRepo.Get(done)), Encoding.UTF8);
+            string whoU = System.Net.WebUtility.HtmlEncode("Công nhân"); // tên người test: chỗ duy nhất có thể là tiếng Việt
+            DataTable foundU = RunRepo.Search("SN-U-002", DateTime.Today.AddDays(-1), DateTime.Today, "");
+            Check(logText.Contains("<td>Name of the Test Operator</td><td>" + whoU + "</td>") && logText.Contains("<td>Operation ID</td><td>opU</td>") &&
+                  foundU.Rows.Count == 1 && Convert.ToString(foundU.Rows[0]["Operation ID"]) == "opU" && Convert.ToString(foundU.Rows[0]["Operator name"]) == "Công nhân",
+                "Log và lịch sử test: hiện tên nhân viên và Operation ID");
+            Check(foundU.Columns.Cast<DataColumn>().Concat(RunRepo.StepResults(done).Columns.Cast<DataColumn>()).All(x => !Vietnamese.IsMatch(x.ColumnName)),
+                "Lịch sử test: tên cột toàn tiếng Anh");
+            logText = logText.Replace(whoU, "");
             Check(logText.Contains("WO0029289") && logText.Contains("SN-U-002") && logText.Contains("Accepted level") && !Vietnamese.IsMatch(logText),
                 "File log có WO, S/N, mức chấp nhận, hoàn toàn tiếng Anh");
             Db.Execute("UPDATE test_runs SET log_file=NULL WHERE id=@id", "@id", done);
@@ -1718,7 +1735,7 @@ namespace LamTester
 
             // ===== Máy khác: đăng nhập 1895, chọn thư mục; tài khoản Operator đã tạo riêng ở máy đó được gộp lên
             NewStation(baseV, "TRAM-V", null, null);
-            UserRepo.Register("opV", "opV1");
+            UserRepo.Register("opV", "Công nhân", "opV1");
             FinishedRun("SN-V-001", "WO0029289", "opV");
             Session.CurrentUser = UserRepo.Authenticate("1895", "1895");
             string vErr;
@@ -1731,10 +1748,10 @@ namespace LamTester
 
             // ===== Tự tạo tài khoản khi dùng ổ mạng: có mạng → ghi thẳng lên database chung; mất mạng → lưu ở máy, có mạng thì tự gửi
             Session.CurrentUser = null;
-            bool sentNet = UserRepo.Register("opNet", "net1");
+            bool sentNet = UserRepo.Register("opNet", "Công nhân", "net1");
             bool sentOff;
             Session.Settings.SharedDir = Path.Combine(_out, "khong_ton_tai_r5");
-            sentOff = UserRepo.Register("opOff", "off1");
+            sentOff = UserRepo.Register("opOff", "Công nhân", "off1");
             bool loginOff = UserRepo.Authenticate("opOff", "off1") != null;
             Session.Settings.SharedDir = shared5;
             bool notYet = CountUser(m5, "opOff") == 0;
@@ -1812,7 +1829,7 @@ namespace LamTester
             Session.Settings.SharedDir = share;
             Session.Settings.Save();
             SyncService.SyncNow(true);
-            UserRepo.Register("opA", "opA1");
+            UserRepo.Register("opA", "Công nhân", "opA1");
             for (int i = 1; i <= 3; i++) FinishedRun("SN-A-00" + i, "WO0029289", "opA");
             SyncService.SyncNow(false);
             var m = new SqliteDb(file, 30, true);
@@ -1826,7 +1843,7 @@ namespace LamTester
             // Ở nhà: máy khác, không vào được ổ chung; có test thử và tài khoản riêng
             StartOn("PC-NHA", baseH, noHint, never, out r);
             Check(r == null && !SyncService.Enabled, "Ở nhà: chạy độc lập, không đòi ổ mạng");
-            UserRepo.Register("opNha", "nha1");
+            UserRepo.Register("opNha", "Công nhân", "nha1");
             FinishedRun("SN-NHA-1", "WO0000001", "opNha");
 
             // 1. Chép cả thư mục từ nhà đè lên máy công ty
@@ -1918,7 +1935,7 @@ namespace LamTester
             {
                 StartOn("PC-CU-" + pc, Path.Combine(root, "ban_cu_" + pc), hint, yes, out r);
                 Check(r != null && r.Ok && r.Joined && !r.Created && Count(m, "procedures") == procs, "Máy " + pc + ": code mới nối vào database của bản cũ, không tạo mới, giữ nguyên " + procs + " phiên bản quy trình");
-                UserRepo.Register("opCu" + pc, "cu12");
+                UserRepo.Register("opCu" + pc, "Công nhân", "cu12");
                 FinishedRun("SN-CU-" + pc, "WO0029289", "opCu" + pc);
                 SyncService.SyncNow(false);
             }

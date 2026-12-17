@@ -81,7 +81,7 @@ namespace LamTester.UI
                 NgayTao = u.CreatedAt,
                 DangNhapCuoi = u.LastLogin
             }).ToList();
-            string[] headers = { "User name", "Full name", "Role", "Status", "Created", "Last sign-in" };
+            string[] headers = { "Operation ID", "Full name", "Role", "Status", "Created", "Last sign-in" };
             for (int i = 0; i < headers.Length && i < _grid.Columns.Count; i++) _grid.Columns[i].HeaderText = headers[i];
         }
 

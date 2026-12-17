@@ -33,6 +33,7 @@ namespace LamTester.UI.Pages
         private sealed class InstrumentRow
         {
             public Label Icon, Name, Text;
+            public Button SetUp;
         }
 
         private const int FirstInstrumentY = 260, InstrumentStep = 66;
@@ -91,14 +92,18 @@ namespace LamTester.UI.Pages
         }
 
         /// <summary>1 dòng cho mỗi thiết bị quy trình cần.</summary>
-        private void BuildRows(IEnumerable<InstrumentNeed> needs)
+        private IList<InstrumentNeed> _needs = new InstrumentNeed[0];
+
+        private void BuildRows(IList<InstrumentNeed> needs)
         {
+            _needs = needs;
             _card.SuspendLayout();
             foreach (InstrumentRow r in _rows.Values)
             {
                 r.Icon.Dispose();
                 r.Name.Dispose();
                 r.Text.Dispose();
+                r.SetUp.Dispose();
             }
             _rows.Clear();
             foreach (InstrumentNeed n in needs)
@@ -106,12 +111,47 @@ namespace LamTester.UI.Pages
                 var r = new InstrumentRow();
                 string kind = n.Kind.HasValue ? InstrumentHub.TitleOf(n.Kind.Value) : "instrument";
                 r.Name = AddRow(FirstInstrumentY + _rows.Count * InstrumentStep, n.Alias + "  –  " + kind, out r.Icon, out r.Text);
+                r.Text.MaximumSize = new Size(580, 0);
+                InstrumentNeed need = n;
+                r.SetUp = UiUtil.NeutralButton("Set up...", 120, 34);
+                r.SetUp.Location = new Point(672, FirstInstrumentY + _rows.Count * InstrumentStep + 6);
+                r.SetUp.Visible = false;
+                r.SetUp.Click += async (s, e) => await SetUp(need);
+                _card.Controls.Add(r.SetUp);
                 SetRow(r.Icon, r.Text, null, "Connecting...");
                 _rows[n.Alias] = r;
             }
             PlaceBottom();
             _card.ResumeLayout();
             PerformLayout();
+        }
+
+        /// <summary>Admin chọn cổng cho thiết bị còn thiếu ngay tại trang này. Chỉ lưu cho máy này.</summary>
+        private async System.Threading.Tasks.Task SetUp(InstrumentNeed n)
+        {
+            if (_scanning) return;
+            try
+            {
+                AppSettings s = AppSettings.Load();
+                bool ok, touched;
+                using (var f = new InstrumentsForm(s, n, _needs))
+                {
+                    ok = f.ShowDialog(_main) == DialogResult.OK;
+                    touched = f.HardwareTouched;
+                }
+                if (!ok && !touched) return;
+                if (ok)
+                {
+                    s.Save();
+                    Session.Settings = AppSettings.Load();
+                }
+            }
+            catch (Exception ex)
+            {
+                UiUtil.Error(_main, ex.Message);
+                return;
+            }
+            if (!IsDisposed) await Scan();
         }
 
         private Label AddRow(int y, string name, out Label icon, out Label text)
@@ -205,7 +245,9 @@ namespace LamTester.UI.Pages
             foreach (InstrumentStatus st in r.Instruments)
             {
                 InstrumentRow row;
-                if (_rows.TryGetValue(st.Alias, out row)) SetRow(row.Icon, row.Text, st.Ok, st.Text);
+                if (!_rows.TryGetValue(st.Alias, out row)) continue;
+                SetRow(row.Icon, row.Text, st.Ok, st.Text);
+                row.SetUp.Visible = !st.Ok && Session.IsAdmin;
             }
             _ports.Text = "COM ports available: " + (r.Ports.Length == 0 ? "(none)" : string.Join(", ", r.Ports));
             _rescan.Enabled = true;
@@ -220,7 +262,7 @@ namespace LamTester.UI.Pages
             {
                 _status.ForeColor = Theme.Fail;
                 _status.Text = "Equipment missing. Check: every instrument switched on, USB cables connected, RS232-USB cable connected, no other program uses these COM ports. Then press Scan again." +
-                               (Session.IsAdmin ? "\r\n(Admin: set the COM port in Settings, or switch on SIMULATION mode to try the program.)" : "");
+                               (Session.IsAdmin ? "\r\n(Admin: select the port with Set up... or in Settings, or switch on SIMULATION mode to try the program.)" : "");
             }
         }
 

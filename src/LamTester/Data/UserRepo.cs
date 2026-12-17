@@ -53,6 +53,14 @@ namespace LamTester.Data
             return Db.QueryOn(c, "SELECT * FROM users WHERE username=@u", Map, "@u", username).FirstOrDefault();
         }
 
+        /// <summary>Tên nhân viên để ghi vào log và phiếu ("" = chưa nhập tên). Tra trong chính database chứa lần test đó
+        /// (database chung hoặc máy này).</summary>
+        public static string FullNameOf(SqliteDb db, string username)
+        {
+            User u = db.Query("SELECT * FROM users WHERE username=@u", Map, "@u", username).FirstOrDefault();
+            return u == null ? "" : u.FullName ?? "";
+        }
+
         private static string UsernameOf(long id)
         {
             object v = Db.Scalar("SELECT username FROM users WHERE id=@id", "@id", id);
@@ -105,10 +113,13 @@ namespace LamTester.Data
         /// Dùng ổ mạng chung: tài khoản ghi thẳng lên database chung (dùng được ở mọi máy). Đang mất mạng: lưu ở máy này, tự gửi lên khi
         /// có mạng lại (chỉ khi máy đã nối với dữ liệu chung; chưa nối bao giờ thì báo lỗi).
         /// Trả về true nếu tài khoản đã có trên database đang dùng chung (hoặc máy chạy độc lập), false nếu còn chờ gửi lên.</summary>
-        public static bool Register(string username, string password)
+        /// <param name="username">Operation ID (mã số nhân viên).</param>
+        /// <param name="fullName">Tên nhân viên, bắt buộc (để biết mã số đó là của ai).</param>
+        public static bool Register(string username, string fullName, string password)
         {
             username = (username ?? "").Trim();
-            Action<SQLiteConnection> work = InsertNew(username, "", Roles.Operator, password);
+            fullName = CheckName(fullName);
+            Action<SQLiteConnection> work = InsertNew(username, fullName, Roles.Operator, password);
             bool sent = true;
             if (SyncService.Enabled)
             {
@@ -118,7 +129,7 @@ namespace LamTester.Data
                     {
                         work(c);
                         Db.ExecuteOn(c, "UPDATE users SET rev=@rev WHERE username=@u", "@rev", rev, "@u", username);
-                        Audit.LogOn(c, "USER_REGISTER", username + " (" + Roles.Operator + ")");
+                        Audit.LogOn(c, "USER_REGISTER", username + " - " + fullName + " (" + Roles.Operator + ")");
                     }, SyncService.MirrorUsers);
                 }
                 catch (SharedUnavailableException)
@@ -132,14 +143,22 @@ namespace LamTester.Data
             {
                 Db.Local.InTransaction(work); // chạy độc lập; lần nối ổ mạng sau vẫn gửi tài khoản Operator này lên (SyncService.PullUsers)
             }
-            Audit.Log("USER_REGISTER", username + " (" + Roles.Operator + ")" + (sent ? "" : " - saved on this PC, waiting for the shared drive"));
+            Audit.Log("USER_REGISTER", username + " - " + fullName + " (" + Roles.Operator + ")" + (sent ? "" : " - saved on this PC, waiting for the shared drive"));
             return sent;
+        }
+
+        /// <summary>Tên nhân viên đã bỏ khoảng trắng 2 đầu; ném lỗi nếu để trống.</summary>
+        public static string CheckName(string fullName)
+        {
+            fullName = (fullName ?? "").Trim();
+            if (fullName.Length < 2) throw new ArgumentException("Enter the full name.");
+            return fullName;
         }
 
         /// <summary>Kiểm tra + băm mật khẩu, trả về việc thêm tài khoản (chạy trong transaction).</summary>
         private static Action<SQLiteConnection> InsertNew(string username, string fullName, string role, string password)
         {
-            if (username.Length < 2) throw new ArgumentException("The user name must have at least 2 characters.");
+            if (username.Length < 2) throw new ArgumentException("The Operation ID must have at least 2 characters.");
             if (string.IsNullOrEmpty(password) || password.Length < 4) throw new ArgumentException("The password must have at least 4 characters.");
             string hash, salt;
             PasswordHasher.Hash(password, out hash, out salt);
@@ -148,9 +167,9 @@ namespace LamTester.Data
             return c =>
             {
                 // SQLite chỉ coi 'Admin' = 'admin' (chữ A–Z); chặn thêm tên chỉ khác hoa/thường ở chữ có dấu ('Đức' / 'đức') cho khỏi nhầm.
-                string same = Db.QueryOn(c, "SELECT username FROM users", r => Db.Str(r, "username"))
-                    .FirstOrDefault(x => string.Equals(x, username, StringComparison.OrdinalIgnoreCase));
-                if (same != null) throw new ArgumentException("User name '" + same + "' already exists.");
+                User same = Db.QueryOn(c, "SELECT * FROM users", Map)
+                    .FirstOrDefault(x => string.Equals(x.Username, username, StringComparison.OrdinalIgnoreCase));
+                if (same != null) throw new ArgumentException("Operation ID '" + same.Username + "' already has an account" + (string.IsNullOrEmpty(same.FullName) ? "." : ": " + same.FullName + "."));
                 Db.ExecuteOn(c, "INSERT INTO users(username, full_name, role, pwd_hash, pwd_salt, active, created_at) VALUES(@u,@n,@r,@h,@s,1,@t)",
                     "@u", username, "@n", name, "@r", role, "@h", hash, "@s", salt, "@t", now);
             };

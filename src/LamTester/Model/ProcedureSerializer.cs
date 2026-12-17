@@ -34,9 +34,18 @@ namespace LamTester.Model
             return Serialize(typeof(TestProcedure), p);
         }
 
+        /// <summary>Cảnh báo có trong quy trình LAM007 mặc định tới 17/12/2026, đã bỏ. Database đang dùng còn lưu nó: bỏ lúc đọc.</summary>
+        internal const string OldWarning = "BEFORE THE FPGA TEST (U32 has been blown in section 9.4 before): no jumper on J13, J14, J16; no flying wire clipped; no probe touching the board.";
+
         public static TestProcedure FromXml(string xml)
         {
-            return (TestProcedure)Deserialize(typeof(TestProcedure), xml);
+            // bản 16/12/2026 có 2 module nguồn; nay chỉ còn 1, các mục bên trong trùng tên
+            var p = (TestProcedure)Deserialize(typeof(TestProcedure), xml.Replace("xsi:type=\"SupplyModule\"", "xsi:type=\"PowerSupplyModule\""));
+            foreach (TestStep s in p.Steps)
+            {
+                s.Modules.RemoveAll(m => m is InstructionModule && (((InstructionModule)m).Text ?? "").Trim() == OldWarning);
+            }
+            return p;
         }
 
         public static void SaveFile(TestProcedure p, string path)

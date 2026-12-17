@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Drawing.Design;
 using System.Windows.Forms;
 using LamTester.Model;
 using LamTester.UI;
 
 namespace LamTester.Modules
 {
-    [ModuleInfo("Measurement", "The operator enters the reading of the meter (V, Ω, kΩ...). PASS when it is within Min–Max.", Order = 5)]
+    [ModuleInfo("Measurement", "The operator measures by hand and types the reading (V, Ω, kΩ...). PASS when it is within Min–Max.", Order = 16, Group = ModuleGroups.Operator)]
     public class MeasureModule : StepModule
     {
         public MeasureModule()
@@ -21,7 +22,7 @@ namespace LamTester.Modules
         [Category("Content"), DisplayName("Measurement name"), Description("Example: J13 pin 5 to pin 14")]
         public string Label { get; set; }
 
-        [Category("Content"), DisplayName("How to measure"), Description("Example: DC V range, red probe pin 5, black probe pin 14")]
+        [Category("Content"), DisplayName("How to measure"), Description("Example: DC V range, red probe pin 5, black probe pin 14. Press ... for bold, colours and symbols."), Editor(typeof(RichTextEditor), typeof(UITypeEditor))]
         public string Hint { get; set; }
 
         [Category("Limits"), DisplayName("Unit")]
@@ -35,7 +36,7 @@ namespace LamTester.Modules
 
         public override string Summary()
         {
-            return "Measure: " + UiUtil.Shorten(Label, 50) + "  [" + UiUtil.Num(Min) + " – " + UiUtil.Num(Max) + " " + Unit + "]";
+            return "Measure: " + UiUtil.Shorten(Label, 50) + "  [" + InstrumentView.Limits(Min, Max, Unit) + "]";
         }
 
         public override ModuleView CreateView(RunContext ctx)
@@ -65,7 +66,7 @@ namespace LamTester.Modules
             Label unit = UiUtil.MakeLabel(m.Unit, Theme.StepBold, Theme.Text);
             unit.Margin = new Padding(0, 8, 16, 4);
             row.Controls.Add(unit);
-            Label lim = UiUtil.MakeLabel("Limits: " + UiUtil.Num(m.Min) + " – " + UiUtil.Num(m.Max) + " " + m.Unit, Theme.Big, Theme.Muted);
+            Label lim = UiUtil.MakeLabel("Limits: " + InstrumentView.Limits(m.Min, m.Max, m.Unit), Theme.Big, Theme.Muted);
             lim.Margin = new Padding(0, 10, 8, 4);
             row.Controls.Add(lim);
             _verdict = VerdictLabel();
@@ -112,7 +113,7 @@ namespace LamTester.Modules
 
         public override void FillExpected()
         {
-            _box.Text = UiUtil.Num((_m.Min + _m.Max) / 2);
+            _box.Text = InstrumentView.Num((_m.Min + _m.Max) / 2);
         }
 
         public override List<ModuleResult> GetResults()
@@ -121,8 +122,8 @@ namespace LamTester.Modules
             bool has = TryValue(out v);
             return new List<ModuleResult>
             {
-                new ModuleResult(_m.Label, UiUtil.Num(_m.Min) + " – " + UiUtil.Num(_m.Max),
-                    has ? UiUtil.Num(v) : _box.Text, _m.Unit, has && InRange(v) ? Verdict.Pass : Verdict.Fail)
+                new ModuleResult(_m.Label, InstrumentView.Limits(_m.Min, _m.Max, ""),
+                    has ? InstrumentView.Num(v) : _box.Text, _m.Unit, has && InRange(v) ? Verdict.Pass : Verdict.Fail)
             };
         }
     }

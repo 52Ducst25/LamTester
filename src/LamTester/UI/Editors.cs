@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing.Design;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
@@ -21,57 +22,81 @@ namespace LamTester.UI
 
         public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
         {
+            return Pick() ?? value;
+        }
+
+        /// <summary>Hộp chọn file ảnh. Trả về tên ảnh trong thư mục images, null nếu bấm Cancel hoặc file không dùng được (đã báo lỗi).</summary>
+        internal static string Pick()
+        {
             using (var dlg = new OpenFileDialog())
             {
                 dlg.Title = "Select a picture";
                 dlg.Filter = "Pictures (*.png;*.jpg;*.jpeg;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif";
                 AppPaths.EnsureDirs();
                 dlg.InitialDirectory = AppPaths.ImagesDir;
-                if (dlg.ShowDialog() != DialogResult.OK) return value;
-                if (!Data.SyncService.ImageExtensions.Contains(Path.GetExtension(dlg.FileName).ToLowerInvariant()))
-                {
-                    // các máy khác chỉ nhận ảnh có đuôi trong SyncService.ImageExtensions (gõ thẳng tên file vào hộp chọn thì vẫn chọn được kiểu khác)
-                    MessageBox.Show("Only .png, .jpg, .jpeg, .bmp or .gif pictures can be used (the other PCs only accept these types).", UiUtil.Caption,
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return value;
-                }
-                try
-                {
-                    string file = Path.GetFileName(dlg.FileName);
-                    string dest = Path.Combine(AppPaths.ImagesDir, file);
-                    // chọn ngay ảnh trong thư mục images: ở máy này chắc chắn đúng ảnh đó, nhưng trên ổ mạng chung có thể là ảnh KHÁC cùng tên
-                    bool inImages = string.Equals(Path.GetFullPath(dlg.FileName), Path.GetFullPath(dest), StringComparison.OrdinalIgnoreCase);
-                    // Không bao giờ ghi đè ảnh có sẵn: phiên bản quy trình cũ (và các máy khác) đang dùng ảnh đó theo tên.
-                    // Đã có ảnh KHÁC cùng tên (ở máy này hoặc trên ổ mạng chung) → lưu ảnh mới với tên mới.
-                    bool unknown;
-                    bool taken = NameTaken(file, dlg.FileName, out unknown);
-                    if (!taken && inImages) return file;
-                    if (taken)
-                    {
-                        string stem = Path.GetFileNameWithoutExtension(file) + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
-                        string ext = Path.GetExtension(file);
-                        file = stem + ext;
-                        for (int n = 2; NameUsed(file); n++)
-                        {
-                            file = stem + "_" + n + ext;
-                        }
-                        dest = Path.Combine(AppPaths.ImagesDir, file);
-                        string why = unknown
-                            ? "Cannot check the picture '" + Path.GetFileName(dlg.FileName) + "' on the shared drive."
-                            : "There is already a different picture with the name '" + Path.GetFileName(dlg.FileName) + "'" + (inImages ? " on the shared drive." : ".");
-                        MessageBox.Show(why + "\nTo avoid a conflict the picture is saved as '" + file +
-                                        "' (the old picture is kept for the procedure versions that use it).", UiUtil.Caption,
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
-                    if (!File.Exists(dest)) File.Copy(dlg.FileName, dest, false);
-                    return file;
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Cannot copy the picture: " + ex.Message, UiUtil.Caption, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return value;
-                }
+                return dlg.ShowDialog() == DialogResult.OK ? StoreOrTell(dlg.FileName) : null;
             }
+        }
+
+        /// <summary>Như Store, nhưng báo lỗi / báo tên mới bằng hộp thoại. null = không dùng được.</summary>
+        internal static string StoreOrTell(string path)
+        {
+            try
+            {
+                string note;
+                string file = Store(path, out note);
+                if (note != null) MessageBox.Show(note, UiUtil.Caption, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return file;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Cannot use this picture: " + ex.Message, UiUtil.Caption, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return null;
+            }
+        }
+
+        /// <summary>Chép ảnh từ 1 đường dẫn bất kỳ vào thư mục images của chương trình, trả về tên file đã lưu. Sau đó không cần file gốc nữa.
+        /// Không bao giờ ghi đè ảnh có sẵn: phiên bản quy trình cũ (và các máy khác) đang dùng ảnh đó theo tên. Đã có ảnh KHÁC cùng tên
+        /// (ở máy này hoặc trên ổ mạng chung) → lưu với tên mới, note nói rõ. Ném lỗi nếu không phải ảnh dùng được.</summary>
+        internal static string Store(string path, out string note)
+        {
+            note = null;
+            // các máy khác chỉ nhận ảnh có đuôi trong SyncService.ImageExtensions
+            if (!Data.SyncService.ImageExtensions.Contains(Path.GetExtension(path).ToLowerInvariant()))
+                throw new ArgumentException("Only .png, .jpg, .jpeg, .bmp or .gif pictures can be used.");
+            if (!File.Exists(path)) throw new FileNotFoundException("File not found: " + path);
+            using (System.Drawing.Image test = AppPaths.LoadImage(path))
+            {
+                // ví dụ ảnh .webp tải từ web về rồi đổi đuôi thành .jpg
+                if (test == null) throw new ArgumentException("'" + Path.GetFileName(path) + "' is not a picture that Windows can show. Open it in Paint and save it as PNG.");
+            }
+            AppPaths.EnsureDirs();
+            string file = Path.GetFileName(path);
+            string dest = Path.Combine(AppPaths.ImagesDir, file);
+            // chọn ngay ảnh trong thư mục images: ở máy này chắc chắn đúng ảnh đó, nhưng trên ổ mạng chung có thể là ảnh KHÁC cùng tên
+            bool inImages = string.Equals(Path.GetFullPath(path), Path.GetFullPath(dest), StringComparison.OrdinalIgnoreCase);
+            bool unknown;
+            bool taken = NameTaken(file, path, out unknown);
+            if (!taken && inImages) return file;
+            if (taken)
+            {
+                string stem = Path.GetFileNameWithoutExtension(file) + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
+                string ext = Path.GetExtension(file);
+                string old = file;
+                file = stem + ext;
+                for (int n = 2; NameUsed(file); n++)
+                {
+                    file = stem + "_" + n + ext;
+                }
+                dest = Path.Combine(AppPaths.ImagesDir, file);
+                note = (unknown
+                    ? "Cannot check the picture '" + old + "' on the shared drive."
+                    : "There is already a different picture with the name '" + old + "'" + (inImages ? " on the shared drive." : ".")) +
+                    "\nTo avoid a conflict the picture is saved as '" + file + "' (the old picture is kept for the procedure versions that use it).";
+            }
+            if (!File.Exists(dest)) File.Copy(path, dest, false);
+            File.SetAttributes(dest, FileAttributes.Normal); // ảnh chép từ USB / ổ mạng có thể mang cờ chỉ đọc
+            return file;
         }
 
         /// <summary>Tên ảnh đã được dùng cho 1 ảnh KHÁC (nội dung khác) ở thư mục images máy này hoặc trên ổ mạng chung.
@@ -193,18 +218,83 @@ namespace LamTester.UI
         }
     }
 
-    /// <summary>Tên thiết bị cho module: các tên đã khai báo ở máy này (đúng loại module cần), kèm tên mặc định.</summary>
-    public class InstrumentAliasConverter : ListConverter
+    /// <summary>Danh sách thả xuống có câu nhắc khi chưa chọn gì (câu nhắc chỉ để hiện, không được lưu).</summary>
+    public abstract class PromptListConverter : ListConverter
     {
+        protected abstract string Prompt { get; }
+
+        public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+        {
+            if (destinationType == typeof(string) && string.IsNullOrEmpty(value as string)) return Prompt;
+            return base.ConvertTo(context, culture, value, destinationType);
+        }
+
+        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+        {
+            var s = value as string;
+            return s != null && s.Trim() == Prompt ? "" : base.ConvertFrom(context, culture, value);
+        }
+    }
+
+    /// <summary>Model thiết bị cho module: thiết bị đã nối với máy này trước, rồi mọi model cùng loại trong thư viện lệnh.</summary>
+    public class InstrumentModelConverter : PromptListConverter
+    {
+        internal const string Choose = "(select the model)";
+
+        protected override string Prompt
+        {
+            get { return Choose; }
+        }
+
+        protected override IEnumerable<string> Values(ITypeDescriptorContext context)
+        {
+            var m = context == null ? null : context.Instance as InstrumentModule;
+            InstrumentKind? kind = m == null ? null : m.Kind;
+            List<string> names = InstrumentLibrary.Names(Session.Settings, kind);
+            if (kind == InstrumentKind.Supply) names.Insert(0, InstrumentLibrary.MainSupply);
+            return names;
+        }
+
+        public override bool GetStandardValuesExclusive(ITypeDescriptorContext context)
+        {
+            return true;
+        }
+    }
+
+    /// <summary>Cổng của thiết bị trong module: cổng COM đang có, thiết bị VISA đã tìm thấy; gõ được địa chỉ LAN. Nguồn OWON SP6101 có thêm AUTO (tự dò).</summary>
+    public class InstrumentPortConverter : PromptListConverter
+    {
+        protected override string Prompt
+        {
+            get { return "(not set: select the port)"; }
+        }
+
         protected override IEnumerable<string> Values(ITypeDescriptorContext context)
         {
             var m = context == null ? null : context.Instance as StepModule;
-            InstrumentKind? kind = m == null || m.Needs == null ? null : m.Needs.Kind;
-            List<InstrumentDriver> drivers = InstrumentLibrary.Drivers(Session.Settings);
-            IEnumerable<string> mine = InstrumentLibrary.Instruments(Session.Settings)
-                .Where(i => !kind.HasValue || drivers.Any(d => InstrumentLibrary.Same(d.Name, i.Driver) && d.Kind == kind.Value)).Select(i => i.Alias);
-            string[] usual = kind == InstrumentKind.DMM ? new[] { "DMM1" } : kind == InstrumentKind.Load ? new[] { "LOAD1" } : kind == InstrumentKind.Supply ? new[] { "PSU1" } : new[] { "DMM1", "LOAD1", "PSU1" };
-            return mine.Concat(usual);
+            return m != null && m.UsesPowerSupply ? new[] { "AUTO" }.Concat(HardwareManager.PortNames()) : HardwareManager.PortNames().Concat(InstrumentAddressConverter.Found);
+        }
+    }
+
+    /// <summary>Hiện chữ dễ đọc ([Description]) thay cho tên trong code: "Power ON" thay cho "OutputOn".</summary>
+    public class EnumTextConverter : EnumConverter
+    {
+        public EnumTextConverter(Type type)
+            : base(type)
+        {
+        }
+
+        public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+        {
+            var e = value as Enum;
+            return destinationType == typeof(string) && e != null ? UiUtil.EnumText(e) : base.ConvertTo(context, culture, value, destinationType);
+        }
+
+        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+        {
+            var s = value as string;
+            return (s == null ? null : Enum.GetValues(EnumType).Cast<Enum>().FirstOrDefault(x => string.Equals(UiUtil.EnumText(x), s.Trim(), StringComparison.OrdinalIgnoreCase)))
+                   ?? base.ConvertFrom(context, culture, value);
         }
     }
 
@@ -228,14 +318,17 @@ namespace LamTester.UI
         }
     }
 
-    /// <summary>Loại máy trong thư viện lệnh (kể cả loại vừa thêm trong cửa sổ Instruments, chưa lưu).</summary>
+    /// <summary>Model trong thư viện lệnh, cùng loại với thiết bị đang chọn (kể cả model vừa thêm trong cửa sổ Instruments, chưa lưu).</summary>
     public class DriverNameConverter : ListConverter
     {
-        internal static Func<IEnumerable<string>> Source;
+        internal static Func<IEnumerable<InstrumentDriver>> Source;
 
         protected override IEnumerable<string> Values(ITypeDescriptorContext context)
         {
-            return Source != null ? Source() : InstrumentLibrary.Drivers(Session.Settings).Select(d => d.Name);
+            List<InstrumentDriver> all = (Source != null ? Source() : InstrumentLibrary.Drivers(Session.Settings)).ToList();
+            var c = context == null ? null : context.Instance as InstrumentConfig;
+            InstrumentDriver now = c == null ? null : all.FirstOrDefault(d => InstrumentLibrary.Same(d.Name, c.Driver));
+            return all.Where(d => now == null || d.Kind == now.Kind).Select(d => d.Name);
         }
 
         public override bool GetStandardValuesExclusive(ITypeDescriptorContext context)

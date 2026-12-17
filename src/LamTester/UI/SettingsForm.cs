@@ -100,7 +100,12 @@ namespace LamTester.UI
             tools.Controls.Add(uut);
             Button off = UiUtil.DangerButton("Supply output OFF", 160, 32);
             off.Font = Theme.BaseBold;
-            off.Click += (s, e) => { Session.Hardware.EmergencyOff(); Log("Output OFF command sent."); };
+            off.Click += (s, e) =>
+            {
+                Session.Hardware.EmergencyOff();
+                string on = Session.Hardware.StillOn();
+                Log(on.Length == 0 ? "Output OFF command sent." : HardwareManager.NotOffText(on));
+            };
             tools.SetFlowBreak(off, true);
             tools.Controls.Add(off);
 

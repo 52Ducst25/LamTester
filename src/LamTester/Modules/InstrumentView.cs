@@ -153,7 +153,7 @@ namespace LamTester.Modules
 
         public static string Limits(double min, double max, string unit)
         {
-            return UiUtil.Num(min) + " – " + UiUtil.Num(max) + (string.IsNullOrEmpty(unit) ? "" : " " + unit);
+            return Num(min) + " – " + Num(max) + (string.IsNullOrEmpty(unit) ? "" : " " + unit);
         }
     }
 }

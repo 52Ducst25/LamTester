@@ -74,12 +74,22 @@ namespace LamTester.UI
             return l;
         }
 
+        /// <summary>Chữ hướng dẫn tự xuống dòng: có định dạng (xem RichText) thì dùng RichLabel, chữ thường thì dùng nhãn như trước.</summary>
+        public static Control TextBlock(string text, Font font, Color color)
+        {
+            return RichText.HasMarks(text) ? (Control)new RichLabel(text, font, color) : WrapLabel(text, font, color);
+        }
+
         public static void ApplyWrap(Control root, int width)
         {
             if (width < 120) width = 120;
             foreach (Control c in root.Controls)
             {
-                if (c is Label && WrapTag.Equals(c.Tag))
+                if (c is RichLabel)
+                {
+                    if (c.Width != width) c.Width = width;
+                }
+                else if (c is Label && WrapTag.Equals(c.Tag))
                 {
                     if (c.MaximumSize.Width != width) c.MaximumSize = new Size(width, 0);
                 }

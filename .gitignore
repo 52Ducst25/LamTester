@@ -361,3 +361,15 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# ===== LAM Tester =====
+# Thư viện SQLite bắt buộc phải có để build (dòng x64/ và x86/ ở trên làm mất 2 thư mục này)
+!lib/SQLite/x64/
+!lib/SQLite/x86/
+# Dữ liệu chạy của từng máy: không đưa lên GitHub
+/test_log*.db*
+/logs/
+/backup/
+/reports/
+/images/
+/termite/

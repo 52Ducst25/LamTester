@@ -21,6 +21,7 @@ namespace LamTester.UI.Pages
         private readonly TextBox _pwd;
         private readonly Label _err;
         private readonly TextBox _newUser;
+        private readonly TextBox _newName;
         private readonly TextBox _newPwd;
         private readonly TextBox _newPwd2;
         private readonly Label _newMsg;
@@ -32,7 +33,7 @@ namespace LamTester.UI.Pages
             BackColor = Theme.Back;
 
             _card = new Panel();
-            _card.Size = new Size(880, 400);
+            _card.Size = new Size(880, 464);
             _card.BackColor = Color.White;
             Controls.Add(_card);
 
@@ -41,54 +42,54 @@ namespace LamTester.UI.Pages
             AddLabel("Sign in", Theme.Title, Theme.Primary, left, 24);
             AddLabel("Functional test of LAM boards", Theme.Base, Theme.Muted, left + 2, 60);
 
-            AddLabel("User name", Theme.BaseBold, Theme.Text, left, 98);
+            AddLabel("Operation ID", Theme.BaseBold, Theme.Text, left, 116);
             _user = new ComboBox();
             _user.Font = Theme.Big;
             _user.DropDownStyle = ComboBoxStyle.DropDown;
             _user.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
             _user.AutoCompleteSource = AutoCompleteSource.ListItems;
-            _user.SetBounds(left, 122, FieldWidth, 32);
+            _user.SetBounds(left, 140, FieldWidth, 32);
             FillUsers();
             _card.Controls.Add(_user);
 
-            AddLabel("Password", Theme.BaseBold, Theme.Text, left, 164);
-            _pwd = AddPassword(left, 188);
+            AddLabel("Password", Theme.BaseBold, Theme.Text, left, 196);
+            _pwd = AddPassword(left, 220);
             _pwd.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; DoLogin(); } };
             _user.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; _pwd.Focus(); } };
 
             _err = AddMessage(left);
             Button login = UiUtil.PrimaryButton("SIGN IN", FieldWidth, 48);
-            login.Location = new Point(left, 328);
+            login.Location = new Point(left, 392);
             login.Click += (s, e) => DoLogin();
             _card.Controls.Add(login);
 
             // ----- Vạch ngăn -----
             var line = new Panel();
             line.BackColor = Theme.Border;
-            line.SetBounds(440, 28, 1, 344);
+            line.SetBounds(440, 28, 1, 408);
             _card.Controls.Add(line);
 
             // ----- Phải: tạo tài khoản -----
             const int right = 484;
             AddLabel("Create account", Theme.Title, Theme.Primary, right, 24);
 
-            AddLabel("User name", Theme.BaseBold, Theme.Text, right, 68);
-            _newUser = new TextBox();
-            _newUser.Font = Theme.Big;
-            _newUser.SetBounds(right, 92, FieldWidth, 32);
-            _card.Controls.Add(_newUser);
-            AddLabel("Password (at least 4 characters)", Theme.BaseBold, Theme.Text, right, 132);
-            _newPwd = AddPassword(right, 156);
-            AddLabel("Repeat password", Theme.BaseBold, Theme.Text, right, 196);
-            _newPwd2 = AddPassword(right, 220);
-            _newUser.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; _newPwd.Focus(); } };
+            AddLabel("Operation ID", Theme.BaseBold, Theme.Text, right, 68);
+            _newUser = AddText(right, 92);
+            AddLabel("Full name", Theme.BaseBold, Theme.Text, right, 132);
+            _newName = AddText(right, 156);
+            AddLabel("Password (at least 4 characters)", Theme.BaseBold, Theme.Text, right, 196);
+            _newPwd = AddPassword(right, 220);
+            AddLabel("Repeat password", Theme.BaseBold, Theme.Text, right, 260);
+            _newPwd2 = AddPassword(right, 284);
+            _newUser.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; _newName.Focus(); } };
+            _newName.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; _newPwd.Focus(); } };
             _newPwd.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; _newPwd2.Focus(); } };
             _newPwd2.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; DoCreate(); } };
 
             _newMsg = AddMessage(right);
             _create = UiUtil.NeutralButton("CREATE ACCOUNT", FieldWidth, 48);
             _create.Font = Theme.BigBold;
-            _create.Location = new Point(right, 328);
+            _create.Location = new Point(right, 392);
             _create.Click += (s, e) => DoCreate();
             _card.Controls.Add(_create);
         }
@@ -100,13 +101,19 @@ namespace LamTester.UI.Pages
             _card.Controls.Add(l);
         }
 
-        private TextBox AddPassword(int x, int y)
+        private TextBox AddText(int x, int y)
         {
             var t = new TextBox();
             t.Font = Theme.Big;
-            t.UseSystemPasswordChar = true;
             t.SetBounds(x, y, FieldWidth, 32);
             _card.Controls.Add(t);
+            return t;
+        }
+
+        private TextBox AddPassword(int x, int y)
+        {
+            TextBox t = AddText(x, y);
+            t.UseSystemPasswordChar = true;
             return t;
         }
 
@@ -115,7 +122,7 @@ namespace LamTester.UI.Pages
         {
             Label l = UiUtil.MakeLabel("", Theme.BaseBold, Theme.Fail);
             l.AutoSize = false;
-            l.SetBounds(x, 262, FieldWidth, 62);
+            l.SetBounds(x, 326, FieldWidth, 62);
             _card.Controls.Add(l);
             return l;
         }
@@ -167,7 +174,7 @@ namespace LamTester.UI.Pages
             }
             if (u == null)
             {
-                _err.Text = "Wrong user name or password (or the account is locked).";
+                _err.Text = "Wrong Operation ID or password (or the account is locked).";
                 Audit.Log("LOGIN_FAIL", _user.Text);
                 _pwd.SelectAll();
                 _pwd.Focus();
@@ -180,7 +187,8 @@ namespace LamTester.UI.Pages
         private async void DoCreate()
         {
             if (!_create.Enabled) return;
-            string name = _newUser.Text.Trim();
+            string id = _newUser.Text.Trim();
+            string name = _newName.Text.Trim();
             string pwd = _newPwd.Text;
             if (pwd != _newPwd2.Text) { ShowCreated(false, "The two passwords are not the same."); return; }
             _create.Enabled = false;
@@ -189,7 +197,7 @@ namespace LamTester.UI.Pages
             bool sent = true;
             try
             {
-                sent = await Task.Run(() => UserRepo.Register(name, pwd)); // ghi lên ổ mạng chung có thể mất vài giây
+                sent = await Task.Run(() => UserRepo.Register(id, name, pwd)); // ghi lên ổ mạng chung có thể mất vài giây
             }
             catch (Exception ex)
             {
@@ -198,10 +206,10 @@ namespace LamTester.UI.Pages
             if (IsDisposed) return; // đã đăng nhập (chuyển trang) trong lúc chờ
             _create.Enabled = true;
             if (error != null) { ShowCreated(false, error); return; }
-            ShowCreated(true, "Account '" + name + "' created." + (sent ? "" : " Shared drive offline: it will be sent there automatically.") + " You can sign in now.");
-            _newUser.Text = _newPwd.Text = _newPwd2.Text = "";
+            ShowCreated(true, "Account " + id + " - " + name + " created." + (sent ? "" : " Shared drive offline: it will be sent there automatically.") + " You can sign in now.");
+            _newUser.Text = _newName.Text = _newPwd.Text = _newPwd2.Text = "";
             RefreshUsers();
-            _user.Text = name;
+            _user.Text = id;
             _pwd.Text = "";
             _pwd.Focus();
         }

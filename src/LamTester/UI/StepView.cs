@@ -40,13 +40,13 @@ namespace LamTester.UI
             title.Margin = new Padding(0, 0, 0, 6);
             Controls.Add(title);
 
-            Label text = UiUtil.WrapLabel(step.Text, Theme.Step, Theme.Text);
+            Control text = UiUtil.TextBlock(step.Text, Theme.Step, Theme.Text);
             text.Margin = new Padding(0, 0, 0, 10);
             Controls.Add(text);
 
             if (!string.IsNullOrWhiteSpace(step.Note))
             {
-                Label note = UiUtil.WrapLabel("ⓘ  " + step.Note, Theme.Big, Color.FromArgb(13, 71, 161));
+                Control note = UiUtil.TextBlock("ⓘ  " + step.Note, Theme.Big, Color.FromArgb(13, 71, 161));
                 note.BackColor = Theme.NoteBack;
                 note.Padding = new Padding(10, 8, 10, 8);
                 note.Margin = new Padding(0, 0, 0, 10);

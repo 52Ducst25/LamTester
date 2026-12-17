@@ -24,6 +24,7 @@ namespace LamTester.Data
         public string WorkOrder { get; set; }
         public string ProcedureName { get; set; }
         public int ProcedureVersion { get; set; }
+        /// <summary>Operation ID (mã số nhân viên, users.username) của người test. Tên: UserRepo.FullNameOf.</summary>
         public string Operator { get; set; }
         public string Station { get; set; }
         public string PsuIdn { get; set; }
@@ -91,7 +92,7 @@ namespace LamTester.Data
                 {
                     Db.ExecuteOn(c, "INSERT INTO step_results(run_id, step_index, section, step_no, step_text, attempt, module, item, expected, measured, unit, result, at) " +
                                     "VALUES(@run,@idx,@sec,@no,@txt,@att,@mod,@item,@exp,@meas,@unit,@res,@at)",
-                        "@run", runId, "@idx", stepIndex, "@sec", step.Section, "@no", step.Number, "@txt", step.Text,
+                        "@run", runId, "@idx", stepIndex, "@sec", step.Section, "@no", step.Number, "@txt", UI.RichText.Plain(step.Text),
                         "@att", attempt, "@mod", row.Module, "@item", row.Result.Label, "@exp", row.Result.Expected,
                         "@meas", row.Result.Measured, "@unit", row.Result.Unit, "@res", row.Result.Result, "@at", now);
                 }
@@ -185,7 +186,7 @@ namespace LamTester.Data
         public static DataTable Search(SqliteDb db, string serial, DateTime from, DateTime to, string result)
         {
             string sql = "SELECT id AS [ID], serial AS [Serial], COALESCE(work_order,'') AS [Work order], result AS [Result], started_at AS [Started], finished_at AS [Finished], " +
-                         "operator AS [Operator], procedure_name || ' v' || procedure_version AS [Procedure], station AS [Station], " +
+                         "operator AS [Operation ID], COALESCE((SELECT u.full_name FROM users u WHERE u.username = test_runs.operator),'') AS [Operator name], procedure_name || ' v' || procedure_version AS [Procedure], station AS [Station], " +
                          "CASE simulated WHEN 1 THEN 'SIMULATED' ELSE '' END AS [Simulated], remark AS [Remark] " +
                          "FROM test_runs WHERE started_at >= @f AND started_at < @t";
             var args = new List<object> { "@f", from.ToString("yyyy-MM-dd 00:00:00"), "@t", to.AddDays(1).ToString("yyyy-MM-dd 00:00:00") };
@@ -219,7 +220,7 @@ namespace LamTester.Data
 
         public static DataTable Recent(int count)
         {
-            return Db.Query("SELECT serial AS [Serial], COALESCE(work_order,'') AS [Work order], result AS [Result], started_at AS [Started], operator AS [Operator] " +
+            return Db.Query("SELECT serial AS [Serial], COALESCE(work_order,'') AS [Work order], result AS [Result], started_at AS [Started], operator AS [Operation ID] " +
                             "FROM test_runs ORDER BY id DESC LIMIT @n", "@n", count);
         }
 

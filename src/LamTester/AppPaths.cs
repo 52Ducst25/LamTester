@@ -1,6 +1,8 @@
 using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
+using System.Linq;
 
 namespace LamTester
 {
@@ -40,7 +42,10 @@ namespace LamTester
             return File.Exists(p) ? p : null;
         }
 
-        /// <summary>Đọc ảnh vào bộ nhớ (không khóa file).</summary>
+        private const int MaxPicture = 2000;
+
+        /// <summary>Đọc ảnh vào bộ nhớ (không khóa file). Ảnh chụp bằng điện thoại được xoay đúng chiều và thu nhỏ còn tối đa 2000 px
+        /// (ảnh 12 megapixel giữ nguyên thì mỗi lần hiện tốn 48 MB). null = không có file hoặc không phải ảnh.</summary>
         public static Image LoadImage(string name)
         {
             string p = ResolveImage(name);
@@ -50,12 +55,39 @@ namespace LamTester
                 using (var fs = File.OpenRead(p))
                 using (var img = Image.FromStream(fs))
                 {
-                    return new Bitmap(img);
+                    TurnUpright(img);
+                    double k = Math.Min(1.0, (double)MaxPicture / Math.Max(img.Width, img.Height));
+                    if (k >= 1.0) return new Bitmap(img);
+                    var small = new Bitmap(Math.Max(1, (int)(img.Width * k)), Math.Max(1, (int)(img.Height * k)));
+                    using (Graphics g = Graphics.FromImage(small))
+                    {
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        g.DrawImage(img, new Rectangle(0, 0, small.Width, small.Height));
+                    }
+                    return small;
                 }
             }
             catch (Exception)
             {
                 return null;
+            }
+        }
+
+        /// <summary>Điện thoại lưu ảnh theo chiều cảm biến và ghi chiều đúng vào thẻ EXIF Orientation; Windows Forms không tự xoay.</summary>
+        private static void TurnUpright(Image img)
+        {
+            const int orientation = 0x0112;
+            if (!img.PropertyIdList.Contains(orientation)) return;
+            byte[] v = img.GetPropertyItem(orientation).Value;
+            switch (v == null || v.Length < 2 ? 1 : BitConverter.ToUInt16(v, 0))
+            {
+                case 2: img.RotateFlip(RotateFlipType.RotateNoneFlipX); break;
+                case 3: img.RotateFlip(RotateFlipType.Rotate180FlipNone); break;
+                case 4: img.RotateFlip(RotateFlipType.Rotate180FlipX); break;
+                case 5: img.RotateFlip(RotateFlipType.Rotate90FlipX); break;
+                case 6: img.RotateFlip(RotateFlipType.Rotate90FlipNone); break;
+                case 7: img.RotateFlip(RotateFlipType.Rotate270FlipX); break;
+                case 8: img.RotateFlip(RotateFlipType.Rotate270FlipNone); break;
             }
         }
     }

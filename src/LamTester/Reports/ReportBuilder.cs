@@ -89,7 +89,9 @@ namespace LamTester.Reports
             Row(sb, "Work Order", string.IsNullOrEmpty(run.WorkOrder) ? "(not entered)" : run.WorkOrder);
             Row(sb, "Serial Number", run.NoSerial ? "(not entered)" : run.Serial);
             Row(sb, "Date", run.StartedAt + (string.IsNullOrEmpty(run.FinishedAt) ? "" : "  →  " + run.FinishedAt));
-            Row(sb, "Name of the Test Operator", run.Operator);
+            string name = UserRepo.FullNameOf(db, run.Operator);
+            Row(sb, "Name of the Test Operator", name.Length == 0 ? "(not set)" : name);
+            Row(sb, "Operation ID", run.Operator);
             Row(sb, "Test station", run.Station);
             Row(sb, "Procedure", run.ProcedureName + " v" + run.ProcedureVersion);
             Row(sb, "Test equipment", run.PsuIdn);

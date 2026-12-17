@@ -9,7 +9,12 @@
 > - bước gửi lệnh UUT dùng Termite thật: `Hardware\UutPort.cs` đã bỏ, thay bằng `Hardware\TermiteLink.cs` (16/12/2026). Phản hồi được đọc từ `termite.log` do plug-in `Log_File.flt` ghi;
 > - `Data\StationMemory.cs` (mới, 16/12/2026): nhớ đường dẫn ổ chung và cài đặt riêng của máy ngoài thư mục dự án, tự nối lại database chung khi mang code từ nhà lên công ty. Được gọi trong `Program.cs`, ngay sau `Db.Initialize()`;
 > - `UI\Pages\BoardPage.cs` (mới, 16/12/2026): trang chọn board trước khi test; kết quả `ABORTED` đổi thành `STOPPED`;
-> - thiết bị đo (mới, 16/12/2026): `Hardware\Instruments\` gồm `InstrumentLink.cs` (cổng COM, LAN), `VisaLink.cs` (NI-VISA), `InstrumentDriver.cs` (thư viện lệnh), `Instrument.cs` (gửi lệnh, đo, tắt), `InstrumentHub.cs` (kết nối theo tên `DMM1`, `LOAD1`…), `InstrumentSimulator.cs`. Module: `DmmModule.cs`, `LoadModule.cs`, `SupplyModule.cs`, `InstrumentCommandModule.cs`, phần chung ở `InstrumentView.cs`. Cửa sổ khai báo: `UI\InstrumentsForm.cs`. Bài kiểm tra: `SelfTestInstruments.cs`.
+> - thiết bị đo (mới, 16/12/2026): `Hardware\Instruments\` gồm `InstrumentLink.cs` (cổng COM, LAN), `VisaLink.cs` (NI-VISA), `InstrumentDriver.cs` (thư viện lệnh), `Instrument.cs` (gửi lệnh, đo, tắt), `InstrumentHub.cs` (tìm máy theo model hoặc tên riêng), `InstrumentSupply.cs` (nguồn khác OWON SP6101), `InstrumentSimulator.cs`. Module: `PowerSupplyModule.cs` (mọi loại nguồn), `DmmModule.cs`, `LoadModule.cs`, `InstrumentCommandModule.cs`; phần chung ở `InstrumentModule.cs` (ô **Model** và **Connected to**) và `InstrumentView.cs`. Model lưu trong quy trình, cổng lưu trong cài đặt của từng máy. Cửa sổ khai báo: `UI\InstrumentsForm.cs`. Bài kiểm tra: `SelfTestInstruments.cs`;
+> - trang đăng nhập và màn hình Accounts (17/12/2026): `users.username` là Operation ID (mã số nhân viên), `users.full_name` bắt buộc khi tạo tài khoản (`UserRepo.CheckName`). Log test ghi tên và `Operation ID`;
+> - Toolbox của trình sửa quy trình (17/12/2026): chia nhóm theo `ModuleInfoAttribute.Group`;
+> - module hình ảnh (mới, 17/12/2026): `Modules\PictureModule.cs`. Ảnh được chép vào `images` bằng `ImageFileEditor.Store` và đồng bộ bằng `SyncService.SyncImages`. `Model\PictureFiles.cs` đưa ảnh vào file Export XML và lấy ra khi Import. Bài kiểm tra: `SelfTestPictures.cs`;
+> - chữ hướng dẫn có định dạng (mới, 17/12/2026): `UI\RichText.cs` (đọc thẻ `[b]`, `[red]`… và nhãn hiển thị `RichLabel`), `UI\RichTextDialog.cs` (hộp soạn chữ). Log chỉ ghi phần chữ (`RichText.Plain`). Bài kiểm tra: `SelfTestEditing.cs`;
+> - quy trình lưu bằng bản cũ: `ProcedureSerializer.FromXml` đổi module `SupplyModule` thành `PowerSupplyModule` và bỏ cảnh báo U32 trước mục 9.4.
 >
 > Cách dùng hiện tại: [HUONG_DAN.md](HUONG_DAN.md). Danh sách việc: [PLAN.md](PLAN.md).
 

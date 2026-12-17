@@ -49,6 +49,8 @@ namespace LamTester.Hardware.Instruments
         private readonly SemaphoreSlim _lock = new SemaphoreSlim(1, 1);
         private readonly Dictionary<int, bool> _on = new Dictionary<int, bool>();
         private volatile bool _stop;
+        /// <summary>Đã gửi lệnh tự viết (module SCPI command) tới tải / nguồn: đầu ra có thể đang BẬT mà _on không biết.</summary>
+        private volatile bool _raw;
         private volatile bool _disposed;
         private bool _asksErrors;
 
@@ -67,7 +69,7 @@ namespace LamTester.Hardware.Instruments
 
         public string Name
         {
-            get { return Config.Alias; }
+            get { return Config.Name; }
         }
 
         /// <summary>null = thiết bị thật.</summary>
@@ -275,7 +277,7 @@ namespace LamTester.Hardware.Instruments
             return v;
         }
 
-        /// <summary>Module "Instrument command": gửi các dòng lệnh tự do, trả về câu trả lời của câu hỏi cuối cùng ("" = không có câu hỏi nào).</summary>
+        /// <summary>Module "SCPI command": gửi các dòng lệnh tự do, trả về câu trả lời của câu hỏi cuối cùng ("" = không có câu hỏi nào).</summary>
         public Task<string> SendRawAsync(IEnumerable<string> lines, int timeoutMs, CancellationToken ct)
         {
             return Run(() =>
@@ -284,6 +286,7 @@ namespace LamTester.Hardware.Instruments
                 foreach (string l in lines)
                 {
                     ct.ThrowIfCancellationRequested();
+                    if (!IsQuery(l) && (Driver.Kind == InstrumentKind.Load || Driver.Kind == InstrumentKind.Supply)) _raw = true;
                     reply = SendLine(l, timeoutMs, Stop(ct)) ?? reply;
                 }
                 return reply;
@@ -421,23 +424,48 @@ namespace LamTester.Hardware.Instruments
             return _on.TryGetValue(channel, out on) && on;
         }
 
+        /// <summary>Có thể đang BẬT: chương trình đã bật mà chưa tắt được.</summary>
+        public bool MayBeOn
+        {
+            get { return _raw || Enumerable.Range(1, Math.Max(1, Driver.Channels)).Any(IsOn); }
+        }
+
         /// <param name="quiet">true = bỏ qua lỗi của từng kênh để vẫn tắt được các kênh còn lại.</param>
         private void SendOff(bool quiet)
         {
             if (Driver.Kind != InstrumentKind.Load && Driver.Kind != InstrumentKind.Supply) return;
-            bool supply = Driver.Kind == InstrumentKind.Supply;
+            bool supply = Driver.Kind == InstrumentKind.Supply, all = true;
             for (int ch = 1; ch <= (supply ? Math.Max(1, Driver.Channels) : 1); ch++)
             {
                 try
                 {
                     if (supply) SelectChannel(ch, null);
                     Send(supply ? "OutOff" : "InputOff", false, null, ch, null, null);
+                    _on[ch] = false; // gửi lỗi thì vẫn coi là đang BẬT, để báo người test tắt tay
                 }
                 catch (Exception)
                 {
                     if (!quiet) throw;
+                    all = false;
                 }
-                _on[ch] = false;
+            }
+            if (all) _raw = false;
+        }
+
+        /// <summary>Sau lệnh tắt: hỏi lại 1 câu ngắn. Tuột cáp RS232 / LAN thì lệnh tắt vẫn "gửi được" nhưng máy không nhận.</summary>
+        private bool Answers(bool locked)
+        {
+            string[] idn = Driver.Lines("Idn");
+            if (Simulator != null || idn.Length == 0) return true;
+            if (!locked) return false;
+            try
+            {
+                SendLine(idn[0], 1000, null);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
             }
         }
 
@@ -450,7 +478,14 @@ namespace LamTester.Hardware.Instruments
             _stop = false;
             try
             {
+                List<int> on = Enumerable.Range(1, Math.Max(1, Driver.Channels)).Where(IsOn).ToList();
+                bool raw = _raw;
                 SendOff(true);
+                if ((on.Count > 0 || raw) && !Answers(got))
+                {
+                    foreach (int ch in on) _on[ch] = true;
+                    _raw = raw;
+                }
             }
             finally
             {

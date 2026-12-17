@@ -14,7 +14,7 @@ namespace LamTester.UI
 {
     /// <summary>
     /// Settings > Instruments (chỉ Admin).
-    /// Trang 1: thiết bị nối với máy này (tên, loại, địa chỉ) + thử kết nối, thử lệnh.
+    /// Trang 1: thiết bị nối với máy này (model, cổng) + thử kết nối, thử lệnh.
     /// Trang 2: thư viện lệnh – xem, sửa lệnh, chép thành loại máy mới.
     /// Bấm OK chỉ ghi vào bản cài đặt đang sửa; phải bấm Save ở cửa sổ Settings mới lưu.
     /// </summary>
@@ -34,6 +34,7 @@ namespace LamTester.UI
         private readonly PropertyGrid _typeGrid;
         private readonly DataGridView _cmds;
         private readonly Button _reset;
+        private readonly bool _connectOnly;
         private bool _busy;
         private bool _loading;
 
@@ -41,10 +42,19 @@ namespace LamTester.UI
         public bool HardwareTouched { get; private set; }
 
         public InstrumentsForm(AppSettings settings)
+            : this(settings, null, null)
+        {
+        }
+
+        /// <param name="missing">Thiết bị mà quy trình cần nhưng máy này chưa nối được: chọn sẵn, chỉ cần chọn cổng (không có trang thư viện lệnh). null = mở đủ.</param>
+        /// <param name="needs">Mọi thiết bị quy trình cần (để không nhầm 2 máy cùng model).</param>
+        public InstrumentsForm(AppSettings settings, InstrumentNeed missing, IList<InstrumentNeed> needs)
         {
             _settings = settings;
+            _connectOnly = missing != null;
             _items = InstrumentLibrary.Instruments(settings);
             _drivers = InstrumentLibrary.Drivers(settings);
+            int select = missing == null ? 0 : AddMissing(missing, needs ?? new InstrumentNeed[0]);
 
             Text = "Instruments";
             Font = Theme.Base;
@@ -121,7 +131,7 @@ namespace LamTester.UI
             _list.Format += (s, e) =>
             {
                 var c = e.ListItem as InstrumentConfig;
-                if (c != null) e.Value = c.Alias + "   –   " + (c.Driver.Length > 0 ? c.Driver : "(no type)") + "   –   " + (c.Address.Length > 0 ? c.Address : "(no address)");
+                if (c != null) e.Value = c.Name + (InstrumentLibrary.Same(c.Name, c.Driver) ? "" : "  (" + c.Driver + ")") + "   –   " + (string.IsNullOrWhiteSpace(c.Address) ? "(select the port)" : c.Address);
             };
             _list.SelectedIndexChanged += (s, e) => { if (!_loading) _grid.SelectedObject = _list.SelectedItem; };
             left.Controls.Add(_list);
@@ -144,7 +154,8 @@ namespace LamTester.UI
             var page2 = new TabPage("Command library");
             page2.BackColor = Color.White;
             page2.Padding = new Padding(8);
-            _tabs.TabPages.Add(page2);
+            if (!_connectOnly) _tabs.TabPages.Add(page2);
+            FormClosed += (s, e) => page2.Dispose();
 
             _cmds = new DataGridView();
             UiUtil.StyleGrid(_cmds);
@@ -205,14 +216,16 @@ namespace LamTester.UI
             ok.Click += (s, e) => Accept();
             bar.Controls.Add(ok);
 
-            DriverNameConverter.Source = () => _drivers.Select(d => d.Name);
+            // mở từ nút Set up...: thiết bị còn thiếu chỉ chọn được model đúng loại module cần
+            InstrumentConfig wanted = missing == null ? null : _items[select];
+            DriverNameConverter.Source = () => wanted != null && missing.Kind.HasValue && _list.SelectedItem == wanted ? _drivers.Where(d => d.Kind == missing.Kind.Value) : _drivers;
             FormClosed += (s, e) => DriverNameConverter.Source = null;
             FormClosing += (s, e) => { if (_busy) e.Cancel = true; }; // đang thử kết nối: chờ xong (vài giây)
 
-            FillList(0);
+            FillList(select);
             FillTypes(0);
-            Log("1. Press + DMM, + Load or + Supply.  2. Choose the type and the address on the left.  3. Press Test connection.");
-            Log("The name (DMM1, LOAD1, PSU1...) is what the modules of the procedures use.");
+            if (_connectOnly) Log("Select " + (_items[select].Driver.Length == 0 ? "the model and " : "") + "the port of " + missing.Alias + " on the left (Connected to), press Test connection, then OK.");
+            else Log("1. Press + DMM, + Load or + Supply.  2. Select the model and the port on the left.  3. Press Test connection.");
             Log("COM ports available: " + string.Join(", ", HardwareManager.PortNames()));
         }
 
@@ -248,18 +261,30 @@ namespace LamTester.UI
 
         internal void Add(InstrumentKind kind)
         {
-            string prefix = kind == InstrumentKind.DMM ? "DMM" : kind == InstrumentKind.Load ? "LOAD" : kind == InstrumentKind.Supply ? "PSU" : "INST";
-            int n = 1;
-            while (_items.Any(i => InstrumentLibrary.Same(i.Alias, prefix + n))) n++;
-            _items.Add(new InstrumentConfig { Alias = prefix + n, Driver = _drivers.First(d => d.Kind == kind).Name });
+            InstrumentDriver free = _drivers.FirstOrDefault(d => d.Kind == kind && !_items.Any(i => InstrumentLibrary.Same(i.Driver, d.Name)));
+            _items.Add(new InstrumentConfig { Driver = (free ?? _drivers.First(d => d.Kind == kind)).Name });
             FillList(_items.Count - 1);
+        }
+
+        /// <summary>Thêm sẵn thiết bị mà module cần (chưa có thì tạo mới). Trả về vị trí trong danh sách.</summary>
+        private int AddMissing(InstrumentNeed n, IList<InstrumentNeed> needs)
+        {
+            InstrumentConfig c = InstrumentLibrary.Find(_items, n.Alias, needs);
+            if (c == null)
+            {
+                InstrumentDriver d = _drivers.FirstOrDefault(x => InstrumentLibrary.Same(x.Name, n.Alias));
+                // module ghi tên riêng ("DMM left"): giữ tên đó, Admin phải tự chọn model (không đoán: sai bộ lệnh)
+                c = d != null ? new InstrumentConfig { Driver = d.Name } : new InstrumentConfig { Alias = n.Alias, Driver = "" };
+                _items.Add(c);
+            }
+            return _items.IndexOf(c);
         }
 
         private void DeleteItem()
         {
             int i = _list.SelectedIndex;
             if (i < 0) return;
-            if (!UiUtil.Confirm(this, "Delete '" + _items[i].Alias + "' from this PC?")) return;
+            if (!UiUtil.Confirm(this, "Delete '" + _items[i].Name + "' from this PC?")) return;
             _items.RemoveAt(i);
             FillList(i);
         }
@@ -271,12 +296,12 @@ namespace LamTester.UI
             if (c == null) { Log("Select an instrument first."); return; }
             if (_busy || command == "") return;
             InstrumentDriver d = _drivers.FirstOrDefault(x => InstrumentLibrary.Same(x.Name, c.Driver));
-            if (d == null) { Log("Select the instrument type."); return; }
+            if (d == null) { Log("Select the model."); return; }
             string error = InstrumentLink.CheckAddress(c.Address);
             if (error != null) { Log(error); return; }
             _busy = true;
             UseWaitCursor = true;
-            Log(c.Alias + " (" + c.Address + ")  ←  " + (command ?? "*IDN?"));
+            Log(c.Name + " (" + c.Address + ")  ←  " + (command ?? "*IDN?"));
             try
             {
                 HardwareTouched = true;
@@ -311,7 +336,7 @@ namespace LamTester.UI
                 List<string> found = await Task.Run(() => VisaNative.Find());
                 InstrumentAddressConverter.Found.Clear();
                 InstrumentAddressConverter.Found.AddRange(found);
-                Log(found.Count == 0 ? "No VISA instrument found." : "Found (now in the Address list):\r\n   " + string.Join("\r\n   ", found));
+                Log(found.Count == 0 ? "No VISA instrument found." : "Found (now in the list \"Connected to\"):\r\n   " + string.Join("\r\n   ", found));
             }
             catch (Exception ex)
             {
@@ -431,7 +456,7 @@ namespace LamTester.UI
             else
             {
                 InstrumentConfig user = _items.FirstOrDefault(x => InstrumentLibrary.Same(x.Driver, d.Name));
-                if (user != null) { UiUtil.Error(this, "This type is used by '" + user.Alias + "'."); return; }
+                if (user != null) { UiUtil.Error(this, "This type is used by '" + user.Name + "'."); return; }
                 if (!UiUtil.Confirm(this, "Delete the type '" + d.Name + "' on all PCs?")) return;
                 _drivers.RemoveAt(i);
             }
@@ -445,13 +470,14 @@ namespace LamTester.UI
         {
             foreach (InstrumentConfig c in items)
             {
-                if (string.IsNullOrWhiteSpace(c.Alias)) return "An instrument has no name.";
-                if (items.Count(x => InstrumentLibrary.Same(x.Alias, c.Alias)) > 1) return "The name '" + c.Alias + "' is used twice.";
-                if (!drivers.Any(d => InstrumentLibrary.Same(d.Name, c.Driver))) return "'" + c.Alias + "': select the instrument type.";
+                if (!drivers.Any(d => InstrumentLibrary.Same(d.Name, c.Driver))) return "'" + c.Name + "': select the model.";
+                if (items.Count(x => InstrumentLibrary.Same(x.Name, c.Name)) > 1) return "'" + c.Name + "' is in the list twice. Give one of them an Own name, for example 'DMM left'.";
+                if (InstrumentLibrary.Same(c.Name, InstrumentLibrary.MainSupply)) return "The port of the " + InstrumentLibrary.MainSupply + " is selected in Settings, group 2. Use another name here.";
+                if (string.IsNullOrWhiteSpace(c.Address) && !string.IsNullOrWhiteSpace(c.Alias)) continue; // có tên riêng mà đang không cắm: được để trống cổng
                 string e = InstrumentLink.CheckAddress(c.Address);
-                if (e != null) return "'" + c.Alias + "': " + e;
+                if (e != null) return "'" + c.Name + "': " + e;
                 InstrumentConfig twin = items.FirstOrDefault(x => x != c && InstrumentLibrary.Same(x.Address, c.Address));
-                if (twin != null) return "'" + c.Alias + "' and '" + twin.Alias + "' have the same address.";
+                if (twin != null) return "'" + c.Name + "' and '" + twin.Name + "' have the same address.";
             }
             return null;
         }
@@ -473,7 +499,7 @@ namespace LamTester.UI
                 return false;
             }
             _settings.InstrumentsXml = InstrumentLibrary.ToXml(_items);
-            _settings.InstrumentDriversXml = InstrumentLibrary.ToXml(_drivers.Where(d =>
+            if (!_connectOnly) _settings.InstrumentDriversXml = InstrumentLibrary.ToXml(_drivers.Where(d =>
             {
                 InstrumentDriver b = BuiltIn(d.Name);
                 return b == null || !Equal(b, d);

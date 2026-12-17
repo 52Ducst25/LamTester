@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Drawing.Design;
 using System.Windows.Forms;
 using LamTester.Model;
 using LamTester.UI;
 
 namespace LamTester.Modules
 {
-    [ModuleInfo("Text input", "The operator enters a text (checksum, code, remark...). With an expected value it is compared (PASS/FAIL), otherwise only recorded.", Order = 6)]
+    [ModuleInfo("Text input", "The operator enters a text (checksum, code, remark...). With an expected value it is compared (PASS/FAIL), otherwise only recorded.", Order = 17, Group = ModuleGroups.Operator)]
     public class TextInputModule : StepModule
     {
         public TextInputModule()
@@ -21,7 +22,7 @@ namespace LamTester.Modules
         [Category("Content"), DisplayName("Name")]
         public string Label { get; set; }
 
-        [Category("Content"), DisplayName("Hint")]
+        [Category("Content"), DisplayName("Hint"), Description("Help for the operator. Press ... for bold, colours and symbols."), Editor(typeof(RichTextEditor), typeof(UITypeEditor))]
         public string Hint { get; set; }
 
         [Category("Check"), DisplayName("Expected value"), Description("Empty = only record, no comparison.")]

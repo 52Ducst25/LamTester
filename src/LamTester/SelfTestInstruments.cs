@@ -6,10 +6,12 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 using LamTester.Data;
+using LamTester.Hardware;
 using LamTester.Hardware.Instruments;
 using LamTester.Model;
 using LamTester.Modules;
@@ -285,7 +287,7 @@ namespace LamTester
                 return;
             }
             VisaNative.DllOverride = dll;
-            InstrumentDriver d = Driver("DMM: 34401A");
+            InstrumentDriver d = Driver("HP / Agilent");
             string error = "";
             try
             {
@@ -316,7 +318,7 @@ namespace LamTester
 
         private static void InstrumentModuleTests()
         {
-            InstrumentDriver dd = Driver("DMM: 34401A"), ld = Driver("Load: Keithley 2380"), pd = Driver("Supply: BK Precision 9130");
+            InstrumentDriver dd = Driver("HP / Agilent"), ld = Driver("Keithley 2380"), pd = Driver("BK Precision 9130");
             var dmm = new FakeInstrument(dd);
             var load = new FakeInstrument(ld);
             var psu = new FakeInstrument(pd);
@@ -367,34 +369,47 @@ namespace LamTester
             s.InstrumentsXml = InstrumentLibrary.ToXml(items);
             string silent = connect(new[] { needs[0] })[0].Text;
             dmm.Silent = false;
-            Check(refused.Contains("not set up") && kind.Contains("needs a DMM") && wrong.Contains("wrong instrument") && port.Contains("is the port of the UUT") && silent.Contains("no answer to *IDN?") && sw.ElapsedMilliseconds < 20000,
+            Check(refused.StartsWith("Not set up on this PC") && kind.Contains("needs a DMM") && wrong.Contains("wrong instrument") && port.Contains("is the port of the UUT") && silent.Contains("no answer to *IDN?") && sw.ElapsedMilliseconds < 20000,
                 "Không nối được: " + string.Join(" / ", new[] { refused, kind, wrong, port, silent }));
             st = connect(needs);
             Check(st.All(x => x.Ok), "Sửa xong thì nối lại được");
+
+            // ----- Module ghi tên model, máy này chỉ có 1 máy mang tên riêng của model đó
+            var byModel = new InstrumentNeed(dd.Name, InstrumentKind.DMM);
+            bool alone = connect(new[] { byModel })[0].Ok;
+            st = connect(new[] { needs[0], byModel });
+            bool stale = hub.Has(new[] { byModel });
+            connect(new[] { byModel });
+            connect(new[] { needs[0] }); // đổi sang quy trình chỉ dùng tên riêng
+            stale = stale || hub.Has(new[] { byModel }) || !hub.Has(new[] { needs[0] });
+            List<InstrumentStatus> st2 = connect(new[] { byModel, needs[0] });
+            Check(alone && st[0].Ok && !st[1].Ok && st[1].Text.Contains("is another") && !stale && !st2[0].Ok && st2[1].Ok,
+                "Quy trình cần 2 DMM cùng model mà máy chỉ có 1: báo thiếu, không đọc 1 máy cho cả 2 (" + st[1].Text + ")");
+            connect(needs);
 
             // ----- DMM
             var ctx = new RunContext { Settings = s, Instruments = hub };
             long ms;
             string screen;
             bool complete;
-            var m = new DmmModule { Label = "3V3", Min = 3.2, Max = 3.4, SettleMs = 50 };
+            var m = new DmmModule { Instrument = "DMM1", Label = "3V3", Min = 3.2, Max = 3.4, SettleMs = 50 };
             dmm.Device.Expect("Read", 3.3012);
             List<ModuleResult> r = RunModule(m, ctx, 0, null, out ms, out screen, out complete);
             Check(complete && r[0].Result == Verdict.Pass && r[0].Measured == "3.3012" && r[0].Unit == "V" && dmm.Device.Function == "Dcv" && screen.Contains("WITHIN LIMITS"), "DMM trong giới hạn: " + Show(r));
             dmm.Device.Expect("Read", 3.5);
             r = RunModule(m, ctx, 0, null, out ms, out screen, out complete);
             Check(complete && r[0].Result == Verdict.Fail && screen.Contains("OUT OF LIMITS"), "DMM ngoài giới hạn: " + Show(r));
-            m = new DmmModule { Label = "Ripple", Function = DmmFunction.VoltageAC, Unit = "mV", Min = 10, Max = 15, SettleMs = 0, Range = "0.1" };
+            m = new DmmModule { Instrument = "DMM1", Label = "Ripple", Function = DmmFunction.VoltageAC, Unit = "mV", Min = 10, Max = 15, SettleMs = 0, Range = "0.1" };
             dmm.Device.Expect("Read", 0.0123);
             r = RunModule(m, ctx, 0, null, out ms, out screen, out complete);
             Check(r[0].Result == Verdict.Pass && r[0].Measured == "12.3" && r[0].Unit == "mV" && dmm.Device.Received().Contains("SENS:VOLT:AC:RANG 0.1"), "DMM đo mV, thang cố định: " + Show(r));
-            m = new DmmModule { Label = "Isolation", Function = DmmFunction.Resistance2W, Unit = "MΩ", Min = 10, Max = 100, SettleMs = 0 };
+            m = new DmmModule { Instrument = "DMM1", Label = "Isolation", Function = DmmFunction.Resistance2W, Unit = "MΩ", Min = 10, Max = 100, SettleMs = 0 };
             dmm.Device.Expect("Read", Instrument.Overload);
             r = RunModule(m, ctx, 0, null, out ms, out screen, out complete);
             m.OpenIsPass = true;
             List<ModuleResult> r2 = RunModule(m, ctx, 0, null, out ms, out screen, out complete);
             Check(r[0].Result == Verdict.Fail && r2[0].Result == Verdict.Pass && r2[0].Measured == "OL" && dmm.Device.Function == "Res", "DMM hở mạch (OL): " + Show(r) + " / " + Show(r2));
-            m = new DmmModule { Label = "Slow", Min = 3.2, Max = 3.4, SettleMs = 0, WaitMs = 8000 };
+            m = new DmmModule { Instrument = "DMM1", Label = "Slow", Min = 3.2, Max = 3.4, SettleMs = 0, WaitMs = 8000 };
             dmm.Device.Expect("Read", 1);
             r = RunModule(m, ctx, 900, v => dmm.Device.Expect("Read", 3.3), out ms, out screen, out complete);
             Check(r[0].Result == Verdict.Pass && ms >= 900 && ms < 3500, "DMM chờ điện áp lên tới giới hạn: " + Show(r) + " sau " + ms + " ms");
@@ -402,17 +417,17 @@ namespace LamTester
             dmm.Device.Expect("Read", 1);
             r = RunModule(m, ctx, 0, null, out ms, out screen, out complete);
             Check(complete && r[0].Result == Verdict.Fail && r[0].Measured == "1" && ms < 3000, "DMM chờ quá giờ: ghi số đo thật, FAIL (" + ms + " ms)");
-            r = RunModule(new DmmModule { Unit = "kΩ" }, ctx, 0, null, out ms, out screen, out complete);
-            r2 = RunModule(new DmmModule { Function = DmmFunction.Temperature }, ctx, 0, null, out ms, out string1, out complete2);
+            r = RunModule(new DmmModule { Instrument = "DMM1", Unit = "kΩ" }, ctx, 0, null, out ms, out screen, out complete);
+            r2 = RunModule(new DmmModule { Instrument = "DMM1", Function = DmmFunction.Temperature }, ctx, 0, null, out ms, out string1, out complete2);
             Check(!complete && !complete2 && screen.Contains("cannot be used for DC voltage") && string1.Contains("has no command"), "DMM khai báo sai đơn vị / máy không có chức năng: báo lỗi, chưa cho qua bước");
             dmm.DelayMs = 3000;
-            r = RunModule(new DmmModule { SettleMs = 0 }, ctx, 1000, v => v.Cancel(), out ms, out screen, out complete);
+            r = RunModule(new DmmModule { Instrument = "DMM1", SettleMs = 0 }, ctx, 1000, v => v.Cancel(), out ms, out screen, out complete);
             Check(!complete && r[0].Result == Verdict.Fail && ms < 2000, "Dừng test trong lúc DMM chưa trả lời: dừng ngay (" + ms + " ms)");
             dmm.DelayMs = 0;
             Pump(2500);
 
             // ----- Tải điện tử
-            var lm = new LoadModule { Level = 2, VoltageMin = 23, VoltageMax = 25, SettleMs = 100, CheckCurrent = true, CurrentMinA = 1.9, CurrentMaxA = 2.1 };
+            var lm = new LoadModule { Instrument = "LOAD1", Level = 2, VoltageMin = 23, VoltageMax = 25, SettleMs = 100, CheckCurrent = true, CurrentMinA = 1.9, CurrentMaxA = 2.1 };
             load.Device.Expect("MeasV", 23.8);
             int from = load.Device.Received().Count;
             r = RunModule(lm, ctx, 0, null, out ms, out screen, out complete);
@@ -431,46 +446,82 @@ namespace LamTester
             r2 = RunModule(lm, ctx, 700, v => v.Cancel(), out ms, out screen, out complete2);
             Check(!complete && off1 && r[0].Result == Verdict.Fail && !complete2 && ms < 2500 && !load.Device.IsOn(1), "POWER OFF / dừng test lúc tải đang bật: tải tắt, không cho qua (" + Show(r2.Take(1)) + ")");
 
+            // ----- Lệnh tắt không gửi được: phải báo, không được nói là đã tắt
+            string offText = Session.Hardware.StillOn();
+            var gone = new FakeInstrument(ld);
+            items[1].Address = gone.Address;
+            s.InstrumentsXml = InstrumentLibrary.ToXml(items);
+            connect(needs);
+            lm.SettleMs = 0;
+            RunModule(lm, ctx, 0, null, out ms, out screen, out complete);
+            gone.Dispose();
+            Pump(300);
+            Session.Hardware.EmergencyOff();
+            string stillOn = Session.Hardware.StillOn();
+            Check(offText == "" && complete && stillOn == "LOAD1" && HardwareManager.NotOffText(stillOn).Contains("LOAD1"), "Mất kết nối lúc tải đang bật: POWER OFF báo chưa tắt được (" + stillOn + ")");
+            items[1].Address = load.Address;
+            s.InstrumentsXml = InstrumentLibrary.ToXml(items);
+            Check(connect(needs).All(x => x.Ok) && Session.Hardware.StillOn() == "", "Nối lại máy: hết cảnh báo");
+            // tuột cáp RS232: lệnh vẫn gửi đi được nhưng máy không trả lời
+            RunModule(lm, ctx, 0, null, out ms, out screen, out complete);
+            load.Silent = true;
+            var offTime = Stopwatch.StartNew();
+            Session.Hardware.EmergencyOff();
+            long offMs = offTime.ElapsedMilliseconds;
+            string mute = Session.Hardware.StillOn();
+            load.Silent = false;
+            Session.Hardware.EmergencyOff();
+            string answered = Session.Hardware.StillOn();
+            // bật bằng module SCPI command rồi mất kết nối
+            RunModule(new InstrumentCommandModule { Instrument = "LOAD1", Commands = "INP 1" }, ctx, 0, null, out ms, out screen, out complete2);
+            load.Silent = true;
+            Session.Hardware.EmergencyOff();
+            string raw = Session.Hardware.StillOn();
+            load.Silent = false;
+            Session.Hardware.EmergencyOff();
+            Check(complete && complete2 && mute == "LOAD1" && offMs < 3200 && answered == "" && raw == "LOAD1" && Session.Hardware.StillOn() == "" && !load.Device.IsOn(1),
+                "Máy không trả lời sau lệnh tắt: báo chưa tắt được, máy trả lời lại thì hết báo (" + offMs + " ms)");
+
             // ----- Nguồn lập trình
-            var pm = new SupplyModule { Channel = 2, Voltage = 12, CurrentLimit = 1.5, SettleMs = 50, CheckVoltage = true, VoltageMin = 11.8, VoltageMax = 12.2, CheckCurrent = true, CurrentMinA = 0.1, CurrentMaxA = 1 };
+            var pm = new PowerSupplyModule { Instrument = "PSU1", Channel = 2, Voltage = 12, CurrentLimit = 1.5, SettleMs = 50, CheckVoltage = true, VoltageMin = 11.8, VoltageMax = 12.2, CheckCurrent = true, CurrentMinA = 0.1, CurrentMaxA = 1 };
             r = RunModule(pm, ctx, 0, null, out ms, out screen, out complete);
             Check(complete && r.Count == 3 && r.All(x => !x.IsFail) && r[0].Label.StartsWith("PSU1 CH2: Power ON") && psu.Device.IsOn(2) && !psu.Device.IsOn(1) && screen.Contains("WITHIN LIMITS"), "Nguồn PSU1 kênh 2: " + Show(r));
             pm.CurrentMaxA = 0.2;
             r = RunModule(pm, ctx, 0, null, out ms, out screen, out complete);
             Check(complete && r[1].Result == Verdict.Pass && r[2].Result == Verdict.Fail && screen.Contains("OUT OF LIMITS"), "Nguồn quá dòng cho phép: " + Show(r.Skip(2)));
-            r = RunModule(new SupplyModule { Action = PsuAction.OutputOff, Channel = 2 }, ctx, 0, null, out ms, out screen, out complete);
+            r = RunModule(new PowerSupplyModule { Instrument = "PSU1", Action = PsuAction.OutputOff, Channel = 2 }, ctx, 0, null, out ms, out screen, out complete);
             Check(complete && !psu.Device.IsOn(2), "Nguồn: lệnh tắt");
             psu.DelayMs = 400; // máy trả lời chậm: bấm dừng trong lúc đang đặt điện áp
             r = RunModule(pm, ctx, 300, v => { v.Cancel(); Session.Hardware.EmergencyOff(); }, out ms, out screen, out complete);
             psu.DelayMs = 0;
             Check(!complete && !psu.Device.IsOn(2), "Bấm POWER OFF ngay trước khi bật nguồn: nguồn không bị bật lên lại");
             string zero = "";
-            try { new SupplyModule { Voltage = 0 }.CreateView(ctx); }
+            try { new PowerSupplyModule { Instrument = "PSU1", CurrentLimit = 1 }.CreateView(ctx); }
             catch (InvalidOperationException ex) { zero = ex.Message; }
             bool noChannel;
-            RunModule(new SupplyModule { Channel = 4 }, ctx, 0, null, out ms, out screen, out noChannel);
+            RunModule(new PowerSupplyModule { Instrument = "PSU1", Voltage = 5, CurrentLimit = 1, Channel = 4 }, ctx, 0, null, out ms, out screen, out noChannel);
             Check(zero.Contains("set the voltage") && !noChannel && screen.Contains("has no channel 4"), "Nguồn khai báo thiếu điện áp / sai kênh: báo lỗi");
 
             // ----- Lệnh SCPI tự do
             dmm.Device.Expect("Read", 5.01);
-            var cm = new InstrumentCommandModule { Commands = "CONF:VOLT:DC\r\nREAD?", Check = ReplyCheck.Number, Min = 4.9, Max = 5.1, Unit = "V", Label = "5 V rail" };
+            var cm = new InstrumentCommandModule { Instrument = "DMM1", Commands = "CONF:VOLT:DC\r\nREAD?", Check = ReplyCheck.Number, Min = 4.9, Max = 5.1, Unit = "V", Label = "5 V rail" };
             r = RunModule(cm, ctx, 0, null, out ms, out screen, out complete);
-            r2 = RunModule(new InstrumentCommandModule { Commands = "*IDN?", Check = ReplyCheck.Text, Pattern = "sn\\d{5}" }, ctx, 0, null, out ms, out screen, out complete2);
-            List<ModuleResult> r3 = RunModule(new InstrumentCommandModule { Commands = "CONF:RES" }, ctx, 0, null, out ms, out screen, out complete3);
+            r2 = RunModule(new InstrumentCommandModule { Instrument = "DMM1", Commands = "*IDN?", Check = ReplyCheck.Text, Pattern = "sn\\d{5}" }, ctx, 0, null, out ms, out screen, out complete2);
+            List<ModuleResult> r3 = RunModule(new InstrumentCommandModule { Instrument = "DMM1", Commands = "CONF:RES" }, ctx, 0, null, out ms, out screen, out complete3);
             Check(complete && complete2 && complete3 && r[0].Result == Verdict.Pass && r[0].Measured == "5.01" && r2[0].Result == Verdict.Pass && r3[0].Result == Verdict.Done, "Lệnh SCPI: " + Show(r.Concat(r2).Concat(r3)));
-            RunModule(new InstrumentCommandModule { Commands = "CONF:RES", Check = ReplyCheck.Number }, ctx, 0, null, out ms, out screen, out complete);
-            RunModule(new InstrumentCommandModule { Commands = "WHAT?", TimeoutMs = 500 }, ctx, 0, null, out ms, out string1, out complete2);
+            RunModule(new InstrumentCommandModule { Instrument = "DMM1", Commands = "CONF:RES", Check = ReplyCheck.Number }, ctx, 0, null, out ms, out screen, out complete);
+            RunModule(new InstrumentCommandModule { Instrument = "DMM1", Commands = "WHAT?", TimeoutMs = 500 }, ctx, 0, null, out ms, out string1, out complete2);
             Check(!complete && screen.Contains("no query") && !complete2 && string1.Contains("did not answer the command WHAT?") && ms < 3000, "Lệnh SCPI sai: " + string1.Split('|').Last().Trim());
 
             // ----- Máy từ chối lệnh: không được đo tiếp bằng chức năng cũ
-            InstrumentDriver badDriver = Driver("DMM: 34401A");
+            InstrumentDriver badDriver = Driver("HP / Agilent");
             badDriver.Name = "Bad DMM";
             badDriver.Set("Res", "CONF:RESISTOR");
             s.InstrumentDriversXml = InstrumentLibrary.ToXml(new[] { badDriver });
             items[0].Driver = badDriver.Name;
             s.InstrumentsXml = InstrumentLibrary.ToXml(items);
             connect(needs);
-            RunModule(new DmmModule { Function = DmmFunction.Resistance2W }, ctx, 0, null, out ms, out screen, out complete);
+            RunModule(new DmmModule { Instrument = "DMM1", Function = DmmFunction.Resistance2W }, ctx, 0, null, out ms, out screen, out complete);
             Check(!complete && screen.Contains("did not accept the command") && screen.Contains("-113"), "Máy không hiểu lệnh: báo lỗi, không lấy số đo của chức năng cũ");
             items[0].Driver = dd.Name;
             s.InstrumentDriversXml = "";
@@ -481,7 +532,7 @@ namespace LamTester
             int port2 = dmm.Port;
             dmm.Dispose();
             Pump(200);
-            RunModule(new DmmModule(), ctx, 0, null, out ms, out screen, out complete);
+            RunModule(new DmmModule { Instrument = "DMM1" }, ctx, 0, null, out ms, out screen, out complete);
             bool lost = !complete && screen.Contains("ERROR") && ms < 5000;
             string down = connect(needs)[0].Text;
             dmm = new FakeInstrument(dd, port2);
@@ -501,7 +552,7 @@ namespace LamTester
 
         private static void InstrumentUiTests()
         {
-            InstrumentDriver dd = Driver("DMM: Keithley DMM6500"), ld = Driver("Load: BK Precision 8600"), pd = Driver("Supply: Keithley 2260B");
+            InstrumentDriver dd = Driver("Keithley DMM6500"), ld = Driver("BK Precision 8600"), pd = Driver("Keithley 2260B");
             using (var dmm = new FakeInstrument(dd))
             using (var load = new FakeInstrument(ld))
             using (var psu = new FakeInstrument(pd))
@@ -518,13 +569,18 @@ namespace LamTester
                     f.Add(InstrumentKind.Load);
                     f.Add(InstrumentKind.Supply);
                     var items = (List<InstrumentConfig>)PrivateField(f, "_items");
-                    bool names = string.Join(",", items.Select(i => i.Alias)) == "DMM1,LOAD1,PSU1";
+                    bool names = string.Join(",", items.Select(i => i.Name)) == "HP / Agilent / Keysight 34401A,Keithley 2380,Keithley 2260B";
                     string noAddress = InstrumentsForm.Check(items, InstrumentLibrary.BuiltIn());
                     items[0].Driver = dd.Name; items[0].Address = dmm.Address;
                     items[1].Driver = ld.Name; items[1].Address = load.Address;
                     items[2].Driver = pd.Name; items[2].Address = dmm.Address;
                     string twice = InstrumentsForm.Check(items, InstrumentLibrary.BuiltIn());
                     items[2].Address = psu.Address;
+                    var same = new InstrumentConfig { Driver = dd.Name, Address = "COM9" };
+                    string sameModel = InstrumentsForm.Check(items.Concat(new[] { same }).ToList(), InstrumentLibrary.BuiltIn());
+                    same.Alias = "DMM left";
+                    Check(sameModel.Contains("Own name") && InstrumentsForm.Check(items.Concat(new[] { same }).ToList(), InstrumentLibrary.BuiltIn()) == null && InstrumentLibrary.Find(new[] { same, items[0] }, dd.Name) == items[0],
+                        "2 máy cùng model: phải đặt tên riêng cho 1 máy (" + sameModel + ")");
                     var list = (ListBox)PrivateField(f, "_list");
                     list.SelectedIndex = 0;
                     ((PropertyGrid)PrivateField(f, "_grid")).Refresh();
@@ -564,13 +620,13 @@ namespace LamTester
                 // ===== Quy trình dùng DMM + tải + nguồn: kiểm tra thiết bị → test → log
                 var p = new TestProcedure { Name = "INST-TEST", PartNumber = "810-000000-100", DocumentRef = "TPI 510-000000-100" };
                 var step = new TestStep { Section = "1", SectionTitle = "DC/DC converter", Number = "1", Text = "Check the 5 V output without load and with 2 A load." };
-                step.Modules.Add(new SupplyModule { Voltage = 24, CurrentLimit = 2, SettleMs = 100, CheckCurrent = true, CurrentMinA = 0.01, CurrentMaxA = 1.5 });
-                step.Modules.Add(new DmmModule { Label = "J5 pin 1 to pin 2", Hint = "Red probe on pin 1, black probe on pin 2", Min = 4.9, Max = 5.1, SettleMs = 50 });
-                step.Modules.Add(new LoadModule { Level = 2, VoltageMin = 4.75, VoltageMax = 5.25, SettleMs = 100 });
-                step.Modules.Add(new InstrumentCommandModule { Instrument = "LOAD1", Commands = "*IDN?", Check = ReplyCheck.Text, Pattern = "8600" });
+                step.Modules.Add(new PowerSupplyModule { Instrument = pd.Name, Voltage = 24, CurrentLimit = 2, SettleMs = 100, CheckCurrent = true, CurrentMinA = 0.01, CurrentMaxA = 1.5 });
+                step.Modules.Add(new DmmModule { Instrument = dd.Name, Label = "J5 pin 1 to pin 2", Hint = "Red probe on pin 1, black probe on pin 2", Min = 4.9, Max = 5.1, SettleMs = 50 });
+                step.Modules.Add(new LoadModule { Instrument = ld.Name, Level = 2, VoltageMin = 4.75, VoltageMax = 5.25, SettleMs = 100 });
+                step.Modules.Add(new InstrumentCommandModule { Instrument = ld.Name, Commands = "*IDN?", Check = ReplyCheck.Text, Pattern = "8600" });
                 p.Steps.Add(step);
                 var last = new TestStep { Section = "1", SectionTitle = "DC/DC converter", Number = "2", Text = "Switch off." };
-                last.Modules.Add(new SupplyModule { Action = PsuAction.OutputOff });
+                last.Modules.Add(new PowerSupplyModule { Instrument = pd.Name, Action = PsuAction.OutputOff });
                 p.Steps.Add(last);
                 string xml = ProcedureSerializer.ToXml(p);
                 Check(ProcedureSerializer.ToXml(ProcedureSerializer.FromXml(xml)) == xml && p.Instruments().Count == 3 && !p.UsesPowerSupply() && !p.UsesUutPort(), "Quy trình có module thiết bị: lưu / đọc lại giống hệt, cần 3 thiết bị");
@@ -608,7 +664,7 @@ namespace LamTester
                 }
                 RunInfo run = RunRepo.HistoryForSerial("SN-I-001").FirstOrDefault();
                 string log = run == null || TestLog.PathOf(run) == null ? "" : File.ReadAllText(TestLog.PathOf(run), Encoding.UTF8);
-                Check(run != null && run.Result == RunResults.Pass && !run.Simulated && log.Contains("DMM1: FAKE,DMM: Keithley DMM6500") && log.Contains("J5 pin 1 to pin 2") && log.Contains("5.02") && log.Contains("4.93") &&
+                Check(run != null && run.Result == RunResults.Pass && !run.Simulated && log.Contains("Keithley DMM6500: FAKE,Keithley DMM6500") && log.Contains("J5 pin 1 to pin 2") && log.Contains("5.02") && log.Contains("4.93") &&
                       !Vietnamese.IsMatch(log) && !psu.Device.IsOn(1) && !load.Device.IsOn(1), "Test xong PASS: log có số đo và tên thiết bị, nguồn và tải đã tắt");
 
                 // ----- POWER OFF giữa bước: module đang chạy dừng, nguồn và tải tắt, không tự bật lại
@@ -655,6 +711,17 @@ namespace LamTester
                 bool blocked = eq != null && !((Button)PrivateField(eq, "_next")).Enabled && ((Label)PrivateField(eq, "_status")).Text.StartsWith("Equipment missing");
                 Shot(main, "37_equipment_missing");
                 Check(blocked && RunRepo.HistoryForSerial("SN-I-003").Count == 0, "Thiếu 1 thiết bị: quay về trang kiểm tra thiết bị, không cho test");
+                int setUps = eq == null ? 0 : UiUtil.FindAll<Button>(eq).Count(x => x.Text.StartsWith("Set up") && x.Visible);
+                using (var f = new InstrumentsForm(AppSettings.Load(), new InstrumentNeed("Keithley 2000", InstrumentKind.DMM), null))
+                {
+                    f.Show();
+                    Pump(200);
+                    var chosen = ((ListBox)PrivateField(f, "_list")).SelectedItem as InstrumentConfig;
+                    Shot(f, "37b_set_up_missing");
+                    Check(setUps == 1 && chosen != null && chosen.Driver == "Keithley 2000" && chosen.Address.Length == 0 && ((TabControl)PrivateField(f, "_tabs")).TabPages.Count == 1,
+                        "Thiết bị thiếu có nút Set up (Admin): mở sẵn đúng model, chỉ cần chọn cổng (" + setUps + " nút)");
+                    f.Hide();
+                }
 
                 // ----- SIMULATION: không cần thiết bị, kết quả đánh dấu SIMULATED
                 Session.Settings.Simulation = true;
@@ -687,12 +754,38 @@ namespace LamTester
                     f.Show();
                     Pump(400);
                     var tools = (ListBox)PrivateField(f, "_toolbox");
-                    tools.TopIndex = tools.Items.Count - 1;
                     var mods = (ListBox)PrivateField(f, "_modules");
                     if (mods.Items.Count > 1) mods.SelectedIndex = 1;
                     Pump(200);
                     Shot(f, "38_editor_instruments");
-                    Check(tools.Items.Count == 13 && mods.Items.Count == 4, "Trình sửa quy trình: 13 module trong hộp công cụ");
+                    int rows = tools.Items.OfType<ModuleType>().Count(), groups = tools.Items.OfType<string>().Count();
+                    Rectangle lastRow = tools.GetItemRectangle(tools.Items.Count - 1);
+                    Check(rows == 13 && groups == 3 && mods.Items.Count == 4 && tools.TopIndex == 0 && lastRow.Bottom <= tools.ClientSize.Height,
+                        "Trình sửa quy trình: thấy hết 13 module trong hộp công cụ, không phải cuộn (" + lastRow.Bottom + "/" + tools.ClientSize.Height + " px)");
+                    // Tên module phải hiện đủ, không bị cắt thành "D..."
+                    using (Graphics g = tools.CreateGraphics())
+                    {
+                        MethodInfo widthOf = typeof(ProcedureEditorForm).GetMethod("ToolNameWidth", BindingFlags.NonPublic | BindingFlags.Static);
+                        string cut = string.Join(", ", tools.Items.OfType<ModuleType>().Where(t =>
+                        {
+                            int w = (int)widthOf.Invoke(null, new object[] { g, t.Name });
+                            return w < TextRenderer.MeasureText(t.Name, Theme.BaseBold).Width - 8 || w > tools.ClientSize.Width - 14;
+                        }).Select(t => t.Name));
+                        Check(cut.Length == 0, "Hộp công cụ: tên module hiện đủ" + (cut.Length == 0 ? "" : " – bị cắt: " + cut));
+                    }
+                    // Dòng tên nhóm: không chọn, không thêm vào bước được. Phím mũi tên nhảy qua nó.
+                    var skipped = new List<string>();
+                    for (int i = 0; i < tools.Items.Count; i++)
+                    {
+                        tools.SelectedIndex = i;
+                        if (!(tools.SelectedItem is ModuleType)) skipped.Add("↓" + i);
+                    }
+                    for (int i = tools.Items.Count - 1; i >= 0; i--)
+                    {
+                        tools.SelectedIndex = i;
+                        if (!(tools.SelectedItem is ModuleType)) skipped.Add("↑" + i);
+                    }
+                    Check(skipped.Count == 0, "Hộp công cụ: không chọn được dòng tên nhóm " + string.Join(", ", skipped));
                     f.Hide();
                 }
                 using (var f = new SettingsForm())
@@ -705,10 +798,10 @@ namespace LamTester
                 }
                 // ----- Xem thử bước trong trình sửa: 4 module với giá trị mặc định
                 var demo = new TestStep { Number = "P1", Text = "Preview" };
-                demo.Modules.Add(new DmmModule { AutoRun = true });
-                demo.Modules.Add(new LoadModule());
-                demo.Modules.Add(new SupplyModule { SettleMs = 50 });
-                demo.Modules.Add(new InstrumentCommandModule());
+                demo.Modules.Add(new DmmModule { Instrument = dd.Name, AutoRun = true });
+                demo.Modules.Add(new LoadModule { Instrument = ld.Name });
+                demo.Modules.Add(new PowerSupplyModule { Instrument = pd.Name, Voltage = 5, CurrentLimit = 1, SettleMs = 50 });
+                demo.Modules.Add(new InstrumentCommandModule { Instrument = dd.Name });
                 using (var f = new StepPreviewForm(demo, 0, 1))
                 {
                     f.Show();

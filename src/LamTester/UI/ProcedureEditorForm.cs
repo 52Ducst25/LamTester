@@ -7,6 +7,8 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using LamTester.Data;
+using LamTester.Hardware;
+using LamTester.Hardware.Instruments;
 using LamTester.Model;
 using LamTester.Modules;
 
@@ -42,9 +44,16 @@ namespace LamTester.UI
         private readonly ListBox _steps;
         private readonly ListBox _modules;
         private readonly ListBox _toolbox;
+        private readonly ToolTip _toolTip = new ToolTip();
+        private readonly Dictionary<Type, Color> _toolColors = new Dictionary<Type, Color>();
+        private int _lastTool = -1, _hoverTool = -1;
         private readonly PropertyGrid _stepGrid;
         private readonly PropertyGrid _moduleGrid;
         private readonly Label _moduleHeader;
+        private readonly FlowLayoutPanel _testBar;
+
+        /// <summary>Đã đổi cổng hoặc thử kết nối thiết bị → MainForm phải kiểm tra lại thiết bị.</summary>
+        public bool HardwareTouched { get; private set; }
 
         private Point _dragStart;
         private int _dragIndex = -1;
@@ -102,7 +111,7 @@ namespace LamTester.UI
             _stepGrid = new PropertyGrid();
             _stepGrid.ToolbarVisible = false;
             _stepGrid.PropertySort = PropertySort.Categorized;
-            _stepGrid.PropertyValueChanged += (s, e) => { MarkDirty(); _steps.Invalidate(); };
+            _stepGrid.PropertyValueChanged += (s, e) => { StoreTypedPicture(_stepGrid, e); MarkDirty(); _steps.Invalidate(); };
             AddWithHeader(centerSplit.Panel1, _stepGrid, "Selected step", null);
 
             // ----- Module của bước -----
@@ -123,24 +132,57 @@ namespace LamTester.UI
                     Btn("▶ Preview step", (s, e) => Preview(), 140)));
 
             // ----- Hộp công cụ -----
-            _toolbox = MakeList(54);
+            // Mỗi module 1 dòng, chia nhóm: phải thấy được hết module mà không cần cuộn
+            _toolbox = MakeList(ToolHeight);
+            _toolbox.DrawMode = DrawMode.OwnerDrawVariable;
+            _toolbox.MeasureItem += (s, e) => e.ItemHeight = e.Index >= 0 && _toolbox.Items[e.Index] is string ? ToolGroupHeight : ToolHeight;
             _toolbox.DrawItem += DrawTool;
-            foreach (ModuleType t in ModuleRegistry.All) _toolbox.Items.Add(t);
-            _toolbox.MouseDown += (s, e) => BeginDragTrack(_toolbox, e);
-            _toolbox.MouseMove += (s, e) => DragMove(_toolbox, e, "tool");
-            _toolbox.DoubleClick += (s, e) =>
+            string group = null;
+            foreach (ModuleType t in ModuleRegistry.All)
             {
-                var t = _toolbox.SelectedItem as ModuleType;
+                if (t.Group != group) _toolbox.Items.Add(group = t.Group);
+                _toolbox.Items.Add(t);
+                _toolColors[t.Type] = Accent(t.Create());
+            }
+            _toolbox.SelectedIndexChanged += (s, e) => SkipGroupRow();
+            _toolbox.MouseDown += (s, e) =>
+            {
+                BeginDragTrack(_toolbox, e);
+                if (_dragIndex >= 0 && !(_toolbox.Items[_dragIndex] is ModuleType)) _dragIndex = -1; // dòng tên nhóm: không kéo được
+            };
+            _toolbox.MouseMove += (s, e) =>
+            {
+                ShowToolTip(_toolbox.IndexFromPoint(e.Location));
+                DragMove(_toolbox, e, "tool");
+            };
+            _toolbox.MouseDoubleClick += (s, e) =>
+            {
+                // xét đúng dòng dưới chuột: bấm vào tên nhóm thì dòng đang chọn đã nhảy sang module bên cạnh (SkipGroupRow)
+                int i = _toolbox.IndexFromPoint(e.Location);
+                var t = i >= 0 && i < _toolbox.Items.Count ? _toolbox.Items[i] as ModuleType : null;
                 if (t != null) InsertModule(t, _modules.Items.Count);
             };
-            AddWithHeader(toolSplit.Panel1, _toolbox, "Toolbox (drag into the step, or double-click)", null);
+            AddWithHeader(toolSplit.Panel1, _toolbox, "Toolbox: " + ModuleRegistry.All.Count + " modules (drag into the step, or double-click)", null);
 
             // ----- Thuộc tính module -----
             _moduleGrid = new PropertyGrid();
             _moduleGrid.ToolbarVisible = false;
             _moduleGrid.PropertySort = PropertySort.Categorized;
-            _moduleGrid.PropertyValueChanged += (s, e) => { MarkDirty(); _modules.Invalidate(); _steps.Invalidate(); };
-            AddWithHeader(toolSplit.Panel2, _moduleGrid, "Module properties", null);
+            _moduleGrid.PropertyValueChanged += (s, e) =>
+            {
+                if (e.ChangedItem != null && e.ChangedItem.PropertyDescriptor != null && e.ChangedItem.PropertyDescriptor.Name == "Connection")
+                {
+                    HardwareTouched = true; // cổng là cài đặt của máy này, đã lưu xong; quy trình không đổi
+                    return;
+                }
+                StoreTypedPicture(_moduleGrid, e);
+                MarkDirty();
+                _modules.Invalidate();
+                _steps.Invalidate();
+            };
+            _testBar = Buttons(Btn("Test connection", async (s, e) => await TestConnection(), 160));
+            _testBar.Visible = false;
+            AddWithHeader(toolSplit.Panel2, _moduleGrid, "Module properties", _testBar);
 
             // ================= Thanh công cụ trên =================
             var top = new FlowLayoutPanel();
@@ -180,13 +222,16 @@ namespace LamTester.UI
                 mainSplit.SplitterDistance = 430;
                 rightSplit.SplitterDistance = Math.Max(300, rightSplit.Width - 430);
                 centerSplit.SplitterDistance = (int)(centerSplit.Height * 0.42);
-                toolSplit.SplitterDistance = (int)(toolSplit.Height * 0.5);
+                int tools = HeaderHeight + ModuleRegistry.All.Count * ToolHeight + (_toolbox.Items.Count - ModuleRegistry.All.Count) * ToolGroupHeight + 4;
+                toolSplit.SplitterDistance = Math.Min(tools, (int)(toolSplit.Height * 0.6));
             };
 
             LoadNames(Session.LastProcedure ?? Seed.Lam007Procedure.Name); // mở đúng mã board đang test
         }
 
         // ================================================================ Dựng giao diện
+
+        private const int HeaderHeight = 28, ToolHeight = 24, ToolGroupHeight = 22;
 
         private static ListBox MakeList(int itemHeight)
         {
@@ -239,7 +284,7 @@ namespace LamTester.UI
             var h = new Label();
             h.Text = header;
             h.Dock = DockStyle.Top;
-            h.Height = 28;
+            h.Height = HeaderHeight;
             h.Font = Theme.BaseBold;
             h.ForeColor = Color.White;
             h.BackColor = Theme.Primary;
@@ -342,6 +387,11 @@ namespace LamTester.UI
                 if (!string.IsNullOrWhiteSpace(s.Image) && AppPaths.ResolveImage(s.Image) == null) issues.Add(where + "picture not found: " + s.Image);
                 foreach (StepModule m in s.Modules)
                 {
+                    var pic = m as IHasPicture;
+                    if (pic != null && !string.IsNullOrWhiteSpace(pic.Image) && AppPaths.ResolveImage(pic.Image) == null) issues.Add(where + "picture not found: " + pic.Image);
+                    if (m is PictureModule && string.IsNullOrWhiteSpace(pic.Image)) issues.Add(where + "picture module without a picture.");
+                    string problem = m.Problem();
+                    if (problem != null) issues.Add(where + problem);
                     var mm = m as MeasureModule;
                     if (mm != null && mm.Min > mm.Max) issues.Add(where + "measurement '" + mm.Label + "' has Min > Max.");
                     var sc = m as SerialCommandModule;
@@ -542,9 +592,11 @@ namespace LamTester.UI
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
-                    TestProcedure p = ProcedureSerializer.LoadFile(dlg.FileName);
+                    List<string> problems;
+                    TestProcedure p = PictureFiles.Import(dlg.FileName, out problems);
                     OpenUnsaved(p);
-                    UiUtil.Info(this, "Imported " + p.Steps.Count + " steps. Check them, then press \"Save new version\".");
+                    UiUtil.Info(this, "Imported " + p.Steps.Count + " steps. Check them, then press \"Save new version\"." +
+                                      (problems.Count == 0 ? "" : "\n\nPictures that could not be read:\n" + string.Join("\n", problems.Take(10))));
                 }
                 catch (Exception ex)
                 {
@@ -563,7 +615,8 @@ namespace LamTester.UI
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
-                    ProcedureSerializer.SaveFile(_proc, dlg.FileName);
+                    List<string> missing = PictureFiles.Export(_proc, dlg.FileName);
+                    if (missing.Count > 0) UiUtil.Info(this, "Exported, but these pictures are not on this PC and are not in the file:\n" + string.Join("\n", missing.Take(10)));
                 }
                 catch (Exception ex)
                 {
@@ -661,13 +714,44 @@ namespace LamTester.UI
             if (s != null) foreach (StepModule m in s.Modules) _modules.Items.Add(m);
             _modules.EndUpdate();
             if (_modules.Items.Count > 0) _modules.SelectedIndex = Math.Max(0, Math.Min(select, _modules.Items.Count - 1));
-            else _moduleGrid.SelectedObject = null;
+            else OnModuleSelected();
             _moduleHeader.Text = s == null ? "Modules of the step" : "Modules of step " + s.Number + " (drag from the toolbox to here)";
         }
 
         private void OnModuleSelected()
         {
             _moduleGrid.SelectedObject = CurrentModule;
+            _testBar.Visible = CurrentModule is InstrumentModule;
+        }
+
+        /// <summary>Thử nối thiết bị của module đang chọn (hỏi *IDN?), dùng model và cổng đang ghi trong module.</summary>
+        private async System.Threading.Tasks.Task TestConnection()
+        {
+            var m = CurrentModule as InstrumentModule;
+            if (m == null || !_testBar.Enabled) return;
+            if (string.IsNullOrWhiteSpace(m.Instrument)) { UiUtil.Error(this, "Select the model first."); return; }
+            HardwareTouched = true;
+            _testBar.Enabled = false;
+            UseWaitCursor = true;
+            bool ok = false;
+            string text;
+            try
+            {
+                var needs = new List<InstrumentNeed>();
+                if (m.Needs != null) needs.Add(m.Needs);
+                ScanReport r = await Session.Hardware.ScanAsync(Session.Settings, m.UsesPowerSupply, false, needs);
+                ok = needs.Count == 0 ? r.PsuOk : r.Instruments[0].Ok;
+                text = needs.Count == 0 ? r.PsuText : r.Instruments[0].Text;
+            }
+            catch (Exception ex)
+            {
+                text = ex.Message;
+            }
+            if (IsDisposed) return;
+            _testBar.Enabled = true;
+            UseWaitCursor = false;
+            if (ok) UiUtil.Info(this, m.Instrument + " is connected.\n\n" + text);
+            else UiUtil.Error(this, m.Instrument + " is not connected.\n\n" + text);
         }
 
         private void InsertModule(ModuleType t, int at)
@@ -675,12 +759,50 @@ namespace LamTester.UI
             TestStep s = CurrentStep;
             if (s == null) { UiUtil.Info(this, "Select a step first."); return; }
             StepModule m = t.Create();
+            var instrument = m as InstrumentModule;
+            if (instrument != null) instrument.SetDefaults(Session.Settings, _proc.Steps.SelectMany(x => x.Modules));
             at = Math.Max(0, Math.Min(at, s.Modules.Count));
             s.Modules.Insert(at, m);
             MarkDirty();
             _steps.Invalidate();
             RefreshModules(at);
             _moduleGrid.Focus();
+            // hỏi ảnh / mở hộp soạn chữ ngay, khỏi phải tìm nút "..."; chờ xong thao tác kéo thả rồi mới mở
+            var pic = m as PictureModule;
+            if (pic != null) BeginInvoke(new Action(() => PickPicture(pic)));
+            var text = m as InstructionModule;
+            if (text != null) BeginInvoke(new Action(() => WriteText(text)));
+        }
+
+        private void WriteText(InstructionModule m)
+        {
+            string text = RichTextDialog.Edit(this, "Instruction", "");
+            if (string.IsNullOrWhiteSpace(text)) return; // Cancel: module vẫn còn, soạn sau bằng nút "..."
+            m.Text = text;
+            MarkDirty();
+            _moduleGrid.Refresh();
+            _modules.Invalidate();
+        }
+
+        private void PickPicture(PictureModule m)
+        {
+            string file = ImageFileEditor.Pick();
+            if (file == null) return; // Cancel: module vẫn còn, chọn sau bằng nút "..."
+            m.Image = file;
+            MarkDirty();
+            _moduleGrid.Refresh();
+            _modules.Invalidate();
+        }
+
+        /// <summary>Gõ / dán đường dẫn vào ô Picture: chép ảnh vào chương trình và chỉ giữ tên file, vì máy khác không có đường dẫn đó.</summary>
+        private static void StoreTypedPicture(PropertyGrid grid, PropertyValueChangedEventArgs e)
+        {
+            var x = grid.SelectedObject as IHasPicture;
+            if (x == null || e.ChangedItem == null || e.ChangedItem.PropertyDescriptor == null || e.ChangedItem.PropertyDescriptor.Name != "Image") return;
+            string typed = (x.Image ?? "").Trim().Trim('"'); // Windows "Copy as path" có dấu ngoặc kép
+            if (typed.IndexOfAny(new[] { '\\', '/' }) >= 0) typed = ImageFileEditor.StoreOrTell(typed) ?? Convert.ToString(e.OldValue);
+            x.Image = typed;
+            grid.Refresh();
         }
 
         private void DeleteModule()
@@ -862,7 +984,7 @@ namespace LamTester.UI
             if (e.Index < 0 || e.Index >= _steps.Items.Count) return;
             var s = (TestStep)_steps.Items[e.Index];
             string l1 = (s.Section ?? "") + "   " + (s.Number ?? "") + "      " + s.Modules.Count + (s.Modules.Count == 1 ? " module" : " modules") + (s.StopOnFail ? "  · stop on FAIL" : "");
-            string l2 = UiUtil.Shorten(s.Text, 200);
+            string l2 = UiUtil.Shorten(RichText.Plain(s.Text), 200);
             DrawTwoLines(e, l1, l2, s.Modules.Count == 0 ? Theme.Pending : Theme.Primary, (e.State & DrawItemState.Selected) != 0);
         }
 
@@ -873,15 +995,57 @@ namespace LamTester.UI
             string l2;
             try { l2 = m.Summary(); }
             catch (Exception ex) { l2 = "Error: " + ex.Message; }
-            Color accent = m.UsesPowerSupply || m.Needs != null ? Theme.Warn : (m.UsesUutPort ? Theme.Running : Theme.Pass);
-            DrawTwoLines(e, (e.Index + 1) + ".  " + ModuleRegistry.NameOf(m.GetType()), l2, accent, (e.State & DrawItemState.Selected) != 0);
+            DrawTwoLines(e, (e.Index + 1) + ".  " + ModuleRegistry.NameOf(m.GetType()), l2, Accent(m), (e.State & DrawItemState.Selected) != 0);
         }
 
         private void DrawTool(object sender, DrawItemEventArgs e)
         {
             if (e.Index < 0 || e.Index >= _toolbox.Items.Count) return;
-            var t = (ModuleType)_toolbox.Items[e.Index];
-            DrawTwoLines(e, "⊕  " + t.Name, t.Description, Theme.Primary, (e.State & DrawItemState.Selected) != 0);
+            const TextFormatFlags f = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+            Rectangle r = e.Bounds;
+            var t = _toolbox.Items[e.Index] as ModuleType;
+            if (t == null)
+            {
+                using (var b = new SolidBrush(Theme.Back)) e.Graphics.FillRectangle(b, r);
+                TextRenderer.DrawText(e.Graphics, (string)_toolbox.Items[e.Index], Theme.Small, new Rectangle(r.X + 6, r.Y, r.Width - 8, r.Height), Theme.Muted, f);
+                return;
+            }
+            bool selected = (e.State & DrawItemState.Selected) != 0;
+            using (var b = new SolidBrush(selected ? Theme.NoteBack : Color.White)) e.Graphics.FillRectangle(b, r);
+            using (var b = new SolidBrush(_toolColors[t.Type])) e.Graphics.FillRectangle(b, r.X, r.Y + 2, 4, r.Height - 4);
+            using (var p = new Pen(Theme.Border)) e.Graphics.DrawLine(p, r.X, r.Bottom - 1, r.Right, r.Bottom - 1);
+            int w = Math.Min(r.Width - 14, ToolNameWidth(e.Graphics, t.Name));
+            TextRenderer.DrawText(e.Graphics, t.Name, Theme.BaseBold, new Rectangle(r.X + 10, r.Y, w, r.Height), Theme.Text, f);
+            TextRenderer.DrawText(e.Graphics, t.Description, Theme.Small, new Rectangle(r.X + 16 + w, r.Y, Math.Max(0, r.Width - w - 20), r.Height), Theme.Muted, f);
+        }
+
+        /// <summary>Bề rộng để hiện đủ tên module. Không đo với EndEllipsis: khi đó Windows trả về bề rộng của chữ đã bị cắt ("D...").</summary>
+        private static int ToolNameWidth(Graphics g, string name)
+        {
+            return TextRenderer.MeasureText(g, name, Theme.BaseBold, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
+        }
+
+        private static Color Accent(StepModule m)
+        {
+            return m is InstrumentModule ? Theme.Warn : (m.UsesUutPort ? Theme.Running : Theme.Pass);
+        }
+
+        /// <summary>Dòng tên nhóm không chọn được: nhảy sang module kế tiếp theo chiều đang đi (phím ▲ ▼).</summary>
+        private void SkipGroupRow()
+        {
+            int i = _toolbox.SelectedIndex;
+            if (i < 0) return;
+            if (_toolbox.Items[i] is ModuleType) { _lastTool = i; return; }
+            int next = i > _lastTool || i == 0 ? i + 1 : i - 1;
+            _toolbox.SelectedIndex = next < _toolbox.Items.Count ? next : -1;
+        }
+
+        private void ShowToolTip(int index)
+        {
+            if (index == _hoverTool) return;
+            _hoverTool = index;
+            var t = index >= 0 && index < _toolbox.Items.Count ? _toolbox.Items[index] as ModuleType : null;
+            _toolTip.SetToolTip(_toolbox, t == null ? "" : t.Description);
         }
     }
 }

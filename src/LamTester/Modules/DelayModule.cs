@@ -9,7 +9,7 @@ using LamTester.UI;
 
 namespace LamTester.Modules
 {
-    [ModuleInfo("Wait / countdown", "Countdown (for example 220 s to discharge the high voltage). NEXT stays locked until the time is over.", Order = 9)]
+    [ModuleInfo("Wait / countdown", "Countdown (for example 220 s to discharge the high voltage). NEXT stays locked until the time is over.", Order = 22, Group = ModuleGroups.Commands)]
     public class DelayModule : StepModule
     {
         public DelayModule()

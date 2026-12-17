@@ -16,7 +16,7 @@ namespace LamTester.Modules
     ///   DS3=ON, DS4=ON                                (nhiều mục trên 1 dòng)
     ///   SA OFF · SB P3 · S1 ON >> OUT1=OFF, OUT2=OFF  (điều kiện >> các mục cần quan sát)
     /// </summary>
-    [ModuleInfo("State check", "The operator selects the observed state (LED ON/OFF/colour, OPEN/SHORT, OUT1/OUT2...). PASS when it is the expected state.", Order = 4)]
+    [ModuleInfo("State check", "The operator selects the observed state (LED ON/OFF/colour, OPEN/SHORT, OUT1/OUT2...). PASS when it is the expected state.", Order = 15, Group = ModuleGroups.Operator)]
     public class StateCheckModule : StepModule
     {
         public StateCheckModule()

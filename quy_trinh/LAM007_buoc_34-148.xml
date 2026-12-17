@@ -588,11 +588,6 @@ SA OFF</Items>
       <Text>Turn ON the Power Supply.</Text>
       <StopOnFail>false</StopOnFail>
       <Modules>
-        <StepModule xsi:type="InstructionModule">
-          <Text>BEFORE THE FPGA TEST (U32 has been blown in section 9.4 before): no jumper on J13, J14, J16; no flying wire clipped; no probe touching the board.</Text>
-          <Style>Warning</Style>
-          <RequireAck>true</RequireAck>
-        </StepModule>
         <StepModule xsi:type="ChecklistModule">
           <Title>Check before section 9.4</Title>
           <Items>No jumper on J13, J14, J16

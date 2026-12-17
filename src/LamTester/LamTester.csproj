@@ -10,6 +10,8 @@
     <RootNamespace>LamTester</RootNamespace>
     <AssemblyName>LamTester</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <!-- Máy không có bộ .NET 4.8 cho lập trình viên (ví dụ Visual Studio 2012): dùng 4.5. Code chạy như nhau trên cả hai. -->
+    <TargetFrameworkVersion Condition=" !Exists('$(MSBuildProgramFiles32)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8\mscorlib.dll') And Exists('$(MSBuildProgramFiles32)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.5\mscorlib.dll') ">v4.5</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <!-- Source files are UTF-8 (Vietnamese text) -->
     <CodePage>65001</CodePage>
@@ -56,6 +58,8 @@
     <Compile Include="Session.cs" />
     <Compile Include="SelfTest.cs" />
     <Compile Include="SelfTestInstruments.cs" />
+    <Compile Include="SelfTestEditing.cs" />
+    <Compile Include="SelfTestPictures.cs" />
     <Compile Include="FakeTermite.cs" />
     <Compile Include="AppUpdater.cs" />
     <Compile Include="Data\AppSettings.cs" />
@@ -72,10 +76,14 @@
     <Compile Include="Data\UserRepo.cs" />
     <Compile Include="Model\ModuleResult.cs" />
     <Compile Include="Model\ProcedureSerializer.cs" />
+    <Compile Include="Model\PictureFiles.cs" />
     <Compile Include="Model\TestProcedure.cs" />
     <Compile Include="Modules\StepModule.cs" />
     <Compile Include="Modules\ModuleView.cs" />
     <Compile Include="Modules\InstructionModule.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Modules\PictureModule.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="Modules\ChecklistModule.cs">
@@ -102,6 +110,7 @@
     <Compile Include="Modules\DelayModule.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="Modules\InstrumentModule.cs" />
     <Compile Include="Modules\InstrumentView.cs" />
     <Compile Include="Modules\DmmModule.cs">
       <SubType>UserControl</SubType>
@@ -109,7 +118,6 @@
     <Compile Include="Modules\LoadModule.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="Modules\SupplyModule.cs" />
     <Compile Include="Modules\InstrumentCommandModule.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -124,6 +132,7 @@
     <Compile Include="Hardware\Instruments\Instrument.cs" />
     <Compile Include="Hardware\Instruments\InstrumentSimulator.cs" />
     <Compile Include="Hardware\Instruments\InstrumentHub.cs" />
+    <Compile Include="Hardware\Instruments\InstrumentSupply.cs" />
     <Compile Include="Seed\ProcedureBuilder.cs" />
     <Compile Include="Seed\Lam007Procedure.cs" />
     <Compile Include="Reports\CsvExport.cs" />
@@ -133,6 +142,8 @@
     <Compile Include="UI\UiUtil.cs" />
     <Compile Include="UI\VStackPanel.cs" />
     <Compile Include="UI\Editors.cs" />
+    <Compile Include="UI\RichText.cs" />
+    <Compile Include="UI\RichTextDialog.cs" />
     <Compile Include="UI\InputBox.cs" />
     <Compile Include="UI\BusyForm.cs" />
     <Compile Include="UI\FailDialog.cs" />

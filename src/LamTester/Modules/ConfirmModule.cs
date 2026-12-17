@@ -8,7 +8,7 @@ namespace LamTester.Modules
 {
     // ===== MẪU MODULE ĐƠN GIẢN NHẤT: copy file này để tạo module mới =====
 
-    [ModuleInfo("Yes/No confirmation", "Yes/No question. PASS when the operator selects the correct answer.", Order = 3)]
+    [ModuleInfo("Yes/No confirmation", "Yes/No question. PASS when the operator selects the correct answer.", Order = 14, Group = ModuleGroups.Operator)]
     public class ConfirmModule : StepModule
     {
         public ConfirmModule()

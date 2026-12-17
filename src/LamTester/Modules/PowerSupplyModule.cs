@@ -6,7 +6,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Xml.Serialization;
+using LamTester.Data;
 using LamTester.Hardware;
+using LamTester.Hardware.Instruments;
 using LamTester.Model;
 using LamTester.UI;
 
@@ -21,60 +23,170 @@ namespace LamTester.Modules
         [Description("Measure V/A only")] Measure
     }
 
-    [ModuleInfo("OWON power supply", "The program controls the power supply: on, off, power cycle, set V/A, measure current. Runs by itself when it is its turn.", Order = 7)]
-    public class PowerSupplyModule : StepModule
+    /// <summary>Mọi nguồn lập trình: OWON SP6101 của trạm (chương trình tự dò cổng, đặt mặc định 24 V / 5 A trong Settings) hoặc nguồn khác trong thư viện.
+    /// Quy trình lưu từ các bản trước không có mục Model trong XML: đó là nguồn OWON (giá trị ở hàm khởi tạo).</summary>
+    [ModuleInfo("Power supply", "Switches a power supply on or off, power cycle, set V/A, check voltage and current. Select your model: OWON SP6101, Keithley, BK Precision...", Order = 1, Group = ModuleGroups.Equipment)]
+    public class PowerSupplyModule : InstrumentModule
     {
         public PowerSupplyModule()
         {
+            Instrument = InstrumentLibrary.MainSupply;
+            Channel = 1;
             Action = PsuAction.OutputOn;
             Voltage = 0;
             CurrentLimit = 0;
             SettleMs = 800;
             VoltageWaitMs = 10000;
             OffTimeMs = 3000;
+            CheckVoltage = false;
+            VoltageMin = 0;
+            VoltageMax = 1;
             CheckCurrent = false;
             CurrentMinA = 0;
             CurrentMaxA = 3;
             AutoRun = true;
         }
 
-        [Category("Power supply"), DisplayName("Action"),
-         Description("OutputOn = on, OutputOff = off, PowerCycle = off then on again, SetLevels = only set V/A, Measure = only measure.")]
+        [XmlIgnore, Browsable(false)]
+        public override InstrumentKind? Kind
+        {
+            get { return InstrumentKind.Supply; }
+        }
+
+        [Category("2. What to do"), DisplayName("Action"), RefreshProperties(RefreshProperties.All), TypeConverter(typeof(EnumTextConverter)),
+         Description("Power ON, Power OFF, Set voltage/current (without switching on), Power cycle (off, then on again), or only measure.")]
         public PsuAction Action { get; set; }
 
-        [Category("Power supply"), DisplayName("Voltage (V)"), Description("0 = use the value in Settings (24 V).")]
+        [Category("2. What to do"), DisplayName("Channel"), Description("Output of a power supply with more than one channel.")]
+        public int Channel { get; set; }
+
+        [Category("2. What to do"), DisplayName("Voltage (V)"), Description("For the OWON SP6101: 0 = the default voltage in Settings (24 V).")]
         public double Voltage { get; set; }
 
-        [Category("Power supply"), DisplayName("Current limit (A)"), Description("0 = use the value in Settings (5 A).")]
+        [Category("2. What to do"), DisplayName("Current limit (A)"), Description("For the OWON SP6101: 0 = the default current limit in Settings (5 A).")]
         public double CurrentLimit { get; set; }
 
-        [Category("Timing"), DisplayName("Settling time (ms)"), Description("Shortest wait after switching on, before measuring.")]
+        [Category("2. What to do"), DisplayName("Off time (ms)"), Description("Power cycle: time between OFF and ON.")]
+        public int OffTimeMs { get; set; }
+
+        [Category("3. PASS / FAIL"), DisplayName("Check the voltage"), RefreshProperties(RefreshProperties.All), Description("True: PASS when the measured voltage is within Min–Max.")]
+        public bool CheckVoltage { get; set; }
+
+        [Category("3. PASS / FAIL"), DisplayName("Voltage min (V)")]
+        public double VoltageMin { get; set; }
+
+        [Category("3. PASS / FAIL"), DisplayName("Voltage max (V)")]
+        public double VoltageMax { get; set; }
+
+        [Category("3. PASS / FAIL"), DisplayName("Check the current"), RefreshProperties(RefreshProperties.All), Description("True: PASS when the measured current is within Min–Max.")]
+        public bool CheckCurrent { get; set; }
+
+        [Category("3. PASS / FAIL"), DisplayName("Current min (A)")]
+        public double CurrentMinA { get; set; }
+
+        [Category("3. PASS / FAIL"), DisplayName("Current max (A)")]
+        public double CurrentMaxA { get; set; }
+
+        [Category("4. Timing"), DisplayName("Settling time (ms)"), Description("Shortest wait after switching on, before measuring.")]
         public int SettleMs { get; set; }
 
         /// <summary>Quy trình lưu từ bản trước không có mục này trong XML: dùng giá trị mặc định ở hàm khởi tạo.</summary>
-        [Category("Timing"), DisplayName("Max wait for voltage (ms)"),
+        [Category("4. Timing"), DisplayName("Max wait for voltage (ms)"),
          Description("After switching on, keep measuring until the voltage has reached the set value and is stable, then record it. This is the longest wait. 0 = do not wait, record the first reading.")]
         public int VoltageWaitMs { get; set; }
 
-        [Category("Timing"), DisplayName("Off time in a power cycle (ms)")]
-        public int OffTimeMs { get; set; }
-
-        [Category("Current check"), DisplayName("Check the supply current"), Description("True: compare the measured current with Min–Max.")]
-        public bool CheckCurrent { get; set; }
-
-        [Category("Current check"), DisplayName("Min current (A)")]
-        public double CurrentMinA { get; set; }
-
-        [Category("Current check"), DisplayName("Max current (A)")]
-        public double CurrentMaxA { get; set; }
-
-        [Category("Run"), DisplayName("Run automatically"), Description("True: runs by itself when the modules above are done. False: the operator presses the button.")]
+        [Category("4. Timing"), DisplayName("Run automatically"), Description("True: runs by itself when the modules above are done. False: the operator presses the button.")]
         public bool AutoRun { get; set; }
 
+        /// <summary>Nguồn OWON SP6101 của trạm (HardwareManager.Psu); false = nguồn khai báo trong Settings > Instruments.</summary>
         [XmlIgnore, Browsable(false)]
         public override bool UsesPowerSupply
         {
-            get { return true; }
+            get { return InstrumentLibrary.Same(Instrument, InstrumentLibrary.MainSupply); }
+        }
+
+        [XmlIgnore, Browsable(false)]
+        public override InstrumentNeed Needs
+        {
+            get { return UsesPowerSupply ? null : base.Needs; }
+        }
+
+        private bool HasLevels
+        {
+            get { return Action != PsuAction.OutputOff && Action != PsuAction.Measure; }
+        }
+
+        /// <summary>Chỉ xét điện áp / dòng ở những việc có đo lúc nguồn đang bật.</summary>
+        private bool Measures
+        {
+            get { return Action != PsuAction.OutputOff && Action != PsuAction.SetLevels; }
+        }
+
+        internal bool ChecksV
+        {
+            get { return Measures && CheckVoltage; }
+        }
+
+        internal bool ChecksI
+        {
+            // OWON tắt nguồn mà có kiểm tra dòng: quy trình lưu bằng bản cũ vẫn chấm như trước
+            get { return CheckCurrent && (Measures || (UsesPowerSupply && Action == PsuAction.OutputOff)); }
+        }
+
+        public override bool Shows(string property)
+        {
+            switch (property)
+            {
+                case "Channel":
+                    if (UsesPowerSupply) return false;
+                    InstrumentDriver d = InstrumentLibrary.DriverOf(Session.Settings, Instrument);
+                    return Channel != 1 || d == null || d.Channels > 1; // d = null: tên riêng chưa khai báo ở máy này
+                case "Voltage":
+                case "CurrentLimit": return HasLevels;
+                case "OffTimeMs": return Action == PsuAction.PowerCycle;
+                case "CheckVoltage": return Measures;
+                case "CheckCurrent": return Measures || ChecksI;
+                case "VoltageMin":
+                case "VoltageMax": return ChecksV;
+                case "CurrentMinA":
+                case "CurrentMaxA": return ChecksI;
+                case "SettleMs":
+                case "VoltageWaitMs": return Measures;
+                default: return true;
+            }
+        }
+
+        public override string Problem()
+        {
+            string p = base.Problem();
+            if (p != null) return p;
+            if (!UsesPowerSupply && HasLevels && (Voltage <= 0 || CurrentLimit <= 0)) return "set the voltage and the current limit of " + Title() + ".";
+            if (ChecksV && VoltageMin > VoltageMax) return "power supply: voltage min > max.";
+            return ChecksI && CurrentMinA > CurrentMaxA ? "power supply: current min > max." : null;
+        }
+
+        /// <summary>Tên trong log: nguồn của trạm giữ tên "Power supply" như các bản trước, nguồn khác ghi model (và kênh).</summary>
+        internal string Title()
+        {
+            return UsesPowerSupply ? "Power supply" : NameShown + (Channel > 1 ? " CH" + Channel : "");
+        }
+
+        /// <summary>Lấy nguồn lúc bắt đầu chạy.</summary>
+        internal IPowerSupply Open(RunContext ctx)
+        {
+            if (UsesPowerSupply)
+            {
+                if (ctx.Psu == null) throw new InvalidOperationException("OWON power supply not connected");
+                return ctx.Psu;
+            }
+            if (ctx.Instruments == null) throw new InvalidOperationException(NameShown + " is not connected");
+            Instrument x = ctx.Instruments.Get(Needs);
+            if (x.Simulator != null)
+            {
+                if (ChecksI) x.Simulator.Expect("MeasI", (CurrentMinA + CurrentMaxA) / 2);
+                if (ChecksV) x.Simulator.Expect("MeasV", (VoltageMin + VoltageMax) / 2);
+            }
+            return new InstrumentSupply(x, Channel);
         }
 
         public static string ActionText(PsuAction a)
@@ -91,17 +203,17 @@ namespace LamTester.Modules
 
         public override string Summary()
         {
-            string s = "Power supply: " + ActionText(Action);
-            if (Action == PsuAction.OutputOn || Action == PsuAction.SetLevels || Action == PsuAction.PowerCycle)
-            {
-                s += "  " + (Voltage > 0 ? UiUtil.Num(Voltage) : "default") + " V / " + (CurrentLimit > 0 ? UiUtil.Num(CurrentLimit) : "default") + " A";
-            }
-            if (CheckCurrent) s += "  [I " + UiUtil.Num(CurrentMinA) + "–" + UiUtil.Num(CurrentMaxA) + " A]";
-            return s;
+            string s = NameShown + (!UsesPowerSupply && Channel > 1 ? " CH" + Channel : "") + ": " + ActionText(Action);
+            if (HasLevels) s += "  " + (Voltage > 0 ? UiUtil.Num(Voltage) : "default") + " V / " + (CurrentLimit > 0 ? UiUtil.Num(CurrentLimit) : "default") + " A";
+            var lim = new List<string>();
+            if (ChecksV) lim.Add(InstrumentView.Limits(VoltageMin, VoltageMax, "V"));
+            if (ChecksI) lim.Add(InstrumentView.Limits(CurrentMinA, CurrentMaxA, "A"));
+            return lim.Count > 0 ? s + "  [" + string.Join(",  ", lim) + "]" : s;
         }
 
         public override ModuleView CreateView(RunContext ctx)
         {
+            if (!UsesPowerSupply && HasLevels && (Voltage <= 0 || CurrentLimit <= 0)) throw new InvalidOperationException(Problem());
             return new PowerSupplyView(this, ctx);
         }
     }
@@ -110,9 +222,6 @@ namespace LamTester.Modules
     {
         private readonly PowerSupplyModule _m;
         private readonly RunContext _ctx;
-        private readonly string _name;
-        private readonly Func<IPowerSupply> _connect;
-        private readonly double[] _vLimits;
         private readonly Label _state;
         private readonly Label _readout;
         private readonly Label _verdict;
@@ -128,22 +237,10 @@ namespace LamTester.Modules
         private double _setI;
 
         public PowerSupplyView(PowerSupplyModule m, RunContext ctx)
-            : this(m, ctx, null, null, null)
-        {
-        }
-
-        /// <summary>Dùng cho nguồn khác trong Settings > Instruments (xem SupplyModule).</summary>
-        /// <param name="name">Tên nguồn (PSU1...); null = nguồn OWON của chương trình.</param>
-        /// <param name="connect">Lấy nguồn lúc bắt đầu chạy; null = nguồn OWON của chương trình.</param>
-        /// <param name="vLimits">Min, Max của điện áp; null = không kiểm tra điện áp.</param>
-        internal PowerSupplyView(PowerSupplyModule m, RunContext ctx, string name, Func<IPowerSupply> connect, double[] vLimits)
         {
             _m = m;
             _ctx = ctx;
-            _name = name;
-            _connect = connect;
-            _vLimits = vLimits;
-            AddWrapLabel("⚡ " + (name == null ? "" : name + ":  ") + PowerSupplyModule.ActionText(m.Action) + Levels(), Theme.BigBold, Theme.Text);
+            AddWrapLabel("⚡ " + (m.UsesPowerSupply ? "" : m.Title() + ":  ") + PowerSupplyModule.ActionText(m.Action) + Levels(), Theme.BigBold, Theme.Text);
             FlowLayoutPanel row = AddRow();
             _state = UiUtil.MakeLabel(m.AutoRun ? "Waiting for its turn..." : "Press the button to run", Theme.Big, Theme.Muted);
             _state.Margin = new Padding(0, 9, 12, 4);
@@ -157,10 +254,10 @@ namespace LamTester.Modules
             _runBtn.Visible = !m.AutoRun;
             _runBtn.Click += async (s, e) => await RunAutoAsync();
             row.Controls.Add(_runBtn);
-            if (vLimits != null)
-                AddHint("Allowed supply voltage: " + UiUtil.Num(vLimits[0]) + " – " + UiUtil.Num(vLimits[1]) + " V");
-            if (m.CheckCurrent)
-                AddHint("Allowed supply current: " + UiUtil.Num(m.CurrentMinA) + " – " + UiUtil.Num(m.CurrentMaxA) + " A");
+            if (m.ChecksV)
+                AddHint("Allowed supply voltage: " + InstrumentView.Limits(m.VoltageMin, m.VoltageMax, "V"));
+            if (m.ChecksI)
+                AddHint("Allowed supply current: " + InstrumentView.Limits(m.CurrentMinA, m.CurrentMaxA, "A"));
         }
 
         private string Levels()
@@ -235,10 +332,10 @@ namespace LamTester.Modules
                 _done = true;
                 _state.ForeColor = _note.Length > 0 ? Theme.Warn : Theme.Pass;
                 _state.Text = _note.Length > 0 ? "Done, but " + _note : "Done";
-                if ((_m.CheckCurrent && _i.HasValue) || _vLimits != null)
+                if (_m.ChecksI || _m.ChecksV)
                 {
-                    bool ok = (!_m.CheckCurrent || CurrentOk()) && VoltageOk();
-                    if (_vLimits == null) ShowVerdict(_verdict, ok, "Current OK", "Current out of limits");
+                    bool ok = (!_m.ChecksI || CurrentOk()) && (!_m.ChecksV || VoltageOk());
+                    if (!_m.ChecksV) ShowVerdict(_verdict, ok, "Current OK", "Current out of limits");
                     else ShowVerdict(_verdict, ok, "WITHIN LIMITS", "OUT OF LIMITS");
                     SetStatus(ok ? ModuleStatus.Pass : ModuleStatus.Fail);
                 }
@@ -257,19 +354,12 @@ namespace LamTester.Modules
 
         private bool VoltageOk()
         {
-            return _vLimits == null || (_v.HasValue && _v.Value >= _vLimits[0] && _v.Value <= _vLimits[1]);
-        }
-
-        private IPowerSupply Psu()
-        {
-            if (_connect != null) return _connect();
-            if (_ctx.Psu == null) throw new InvalidOperationException("OWON power supply not connected");
-            return _ctx.Psu;
+            return _v.HasValue && _v.Value >= _m.VoltageMin && _v.Value <= _m.VoltageMax;
         }
 
         private async Task Execute(CancellationToken ct)
         {
-            IPowerSupply p = Psu();
+            IPowerSupply p = _m.Open(_ctx);
             Levels();
             switch (_m.Action)
             {
@@ -377,17 +467,18 @@ namespace LamTester.Modules
             string measured = _v.HasValue ? UiUtil.Num(_v.Value) + " V, " + UiUtil.Num(_i ?? 0) + " A" : (_error ?? "");
             if (_v.HasValue && _note.Length > 0) measured += " (" + _note + ")";
             string expected = _m.Action == PsuAction.OutputOff || _m.Action == PsuAction.Measure ? "" : UiUtil.Num(_setV) + " V / " + UiUtil.Num(_setI) + " A";
-            list.Add(new ModuleResult((_name ?? "Power supply") + ": " + PowerSupplyModule.ActionText(_m.Action), expected, measured, "",
+            list.Add(new ModuleResult(_m.Title() + ": " + PowerSupplyModule.ActionText(_m.Action), expected, measured, "",
                 _error != null ? Verdict.Fail : Verdict.Done));
-            if (_vLimits != null)
+            string name = _m.UsesPowerSupply ? "Supply" : _m.Title();
+            if (_m.ChecksV)
             {
-                list.Add(new ModuleResult(_name + " voltage", UiUtil.Num(_vLimits[0]) + " – " + UiUtil.Num(_vLimits[1]),
-                    _v.HasValue ? UiUtil.Num(_v.Value) : "", "V", VoltageOk() ? Verdict.Pass : Verdict.Fail));
+                list.Add(new ModuleResult(name + " voltage", InstrumentView.Limits(_m.VoltageMin, _m.VoltageMax, ""),
+                    _v.HasValue ? InstrumentView.Num(_v.Value) : "", "V", VoltageOk() ? Verdict.Pass : Verdict.Fail));
             }
-            if (_m.CheckCurrent)
+            if (_m.ChecksI)
             {
-                list.Add(new ModuleResult(_name == null ? "Supply current" : _name + " current", UiUtil.Num(_m.CurrentMinA) + " – " + UiUtil.Num(_m.CurrentMaxA),
-                    _i.HasValue ? UiUtil.Num(_i.Value) : "", "A", CurrentOk() ? Verdict.Pass : Verdict.Fail));
+                list.Add(new ModuleResult(name + " current", InstrumentView.Limits(_m.CurrentMinA, _m.CurrentMaxA, ""),
+                    _i.HasValue ? InstrumentView.Num(_i.Value) : "", "A", CurrentOk() ? Verdict.Pass : Verdict.Fail));
             }
             return list;
         }

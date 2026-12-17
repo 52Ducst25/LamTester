@@ -529,6 +529,7 @@ namespace LamTester.UI
             using (var f = new ProcedureEditorForm())
             {
                 f.ShowDialog(this);
+                if (f.HardwareTouched) _pendingHardware = true;
             }
             _pendingProcedures = false; // trang quét được tạo lại ngay dưới đây
             var board = _page as BoardPage;

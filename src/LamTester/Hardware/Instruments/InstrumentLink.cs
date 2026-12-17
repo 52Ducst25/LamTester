@@ -248,6 +248,9 @@ namespace LamTester.Hardware.Instruments
 
         protected override void Send(byte[] data)
         {
+            // máy đo đã đóng kết nối thì Windows vẫn nhận lệnh gửi đầu tiên mà không báo lỗi: hỏi trước, để lệnh tắt không bị coi là đã gửi
+            Socket s = _client.Client;
+            if (s == null || (s.Poll(0, SelectMode.SelectRead) && s.Available == 0)) throw new IOException("the instrument closed the connection");
             _client.GetStream().Write(data, 0, data.Length);
         }
 

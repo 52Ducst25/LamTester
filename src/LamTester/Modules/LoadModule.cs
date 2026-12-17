@@ -18,12 +18,11 @@ namespace LamTester.Modules
         [Description("Measure V/A only")] Measure
     }
 
-    [ModuleInfo("Electronic load", "Loads the output of the board (CC, CV, CR, CP), measures voltage and current and compares them with the limits.", Order = 21)]
-    public class LoadModule : StepModule
+    [ModuleInfo("Electronic load", "Loads the output of the board (CC, CV, CR, CP) and checks voltage and current. Select your model: Keithley, BK Precision, OWON, Siglent...", Order = 3, Group = ModuleGroups.Equipment)]
+    public class LoadModule : InstrumentModule
     {
         public LoadModule()
         {
-            Instrument = "LOAD1";
             Action = LoadAction.LoadOn;
             Mode = LoadMode.ConstantCurrent;
             Level = 1;
@@ -38,49 +37,75 @@ namespace LamTester.Modules
             AutoRun = true;
         }
 
-        [Category("1. Load"), DisplayName("Instrument"), Description("Name of the electronic load in Settings > Instruments."), TypeConverter(typeof(InstrumentAliasConverter))]
-        public string Instrument { get; set; }
+        [XmlIgnore, Browsable(false)]
+        public override InstrumentKind? Kind
+        {
+            get { return InstrumentKind.Load; }
+        }
 
-        [Category("1. Load"), DisplayName("Action"), Description("LoadOn = set the load, switch it on, measure. LoadOff = switch it off. Measure = only measure.")]
+        [Category("2. What to do"), DisplayName("Action"), RefreshProperties(RefreshProperties.All), TypeConverter(typeof(EnumTextConverter)),
+         Description("Load ON, measure = set the load, switch it on, measure. Load OFF = switch it off. Or only measure.")]
         public LoadAction Action { get; set; }
 
-        [Category("1. Load"), DisplayName("Mode"), Description("ConstantCurrent (CC) is the usual mode.")]
+        [Category("2. What to do"), DisplayName("Mode"), TypeConverter(typeof(EnumTextConverter)), Description("CC = constant current (the usual mode), CV = constant voltage, CR = constant resistance, CP = constant power.")]
         public LoadMode Mode { get; set; }
 
-        [Category("1. Load"), DisplayName("Level"), Description("CC: A, CV: V, CR: Ω, CP: W.")]
+        [Category("2. What to do"), DisplayName("Level"), Description("CC: A, CV: V, CR: Ω, CP: W.")]
         public double Level { get; set; }
 
-        [Category("1. Load"), DisplayName("Switch OFF after measuring"), Description("True: the load is on only during the measurement. False: it stays on until a later module (or the end of the test) switches it off.")]
+        [Category("2. What to do"), DisplayName("Switch OFF after measuring"), Description("True: the load is on only during the measurement. False: it stays on until a later module (or the end of the test) switches it off.")]
         public bool TurnOff { get; set; }
 
-        [Category("2. Timing"), DisplayName("Settling time (ms)"), Description("Wait after switching on, before measuring.")]
-        public int SettleMs { get; set; }
-
-        [Category("3. Voltage check"), DisplayName("Check the voltage"), Description("True: compare the voltage measured by the load with Min–Max.")]
+        [Category("3. PASS / FAIL"), DisplayName("Check the voltage"), RefreshProperties(RefreshProperties.All), Description("True: compare the voltage measured by the load with Min–Max.")]
         public bool CheckVoltage { get; set; }
 
-        [Category("3. Voltage check"), DisplayName("Min voltage (V)")]
+        [Category("3. PASS / FAIL"), DisplayName("Voltage min (V)")]
         public double VoltageMin { get; set; }
 
-        [Category("3. Voltage check"), DisplayName("Max voltage (V)")]
+        [Category("3. PASS / FAIL"), DisplayName("Voltage max (V)")]
         public double VoltageMax { get; set; }
 
-        [Category("4. Current check"), DisplayName("Check the current"), Description("True: compare the current measured by the load with Min–Max.")]
+        [Category("3. PASS / FAIL"), DisplayName("Check the current"), RefreshProperties(RefreshProperties.All), Description("True: compare the current measured by the load with Min–Max.")]
         public bool CheckCurrent { get; set; }
 
-        [Category("4. Current check"), DisplayName("Min current (A)")]
+        [Category("3. PASS / FAIL"), DisplayName("Current min (A)")]
         public double CurrentMinA { get; set; }
 
-        [Category("4. Current check"), DisplayName("Max current (A)")]
+        [Category("3. PASS / FAIL"), DisplayName("Current max (A)")]
         public double CurrentMaxA { get; set; }
 
-        [Category("5. Run"), DisplayName("Run automatically"), Description("True: runs by itself when the modules above are done. False: the operator presses the button.")]
+        [Category("4. Timing"), DisplayName("Settling time (ms)"), Description("Wait after switching on, before measuring.")]
+        public int SettleMs { get; set; }
+
+        [Category("4. Timing"), DisplayName("Run automatically"), Description("True: runs by itself when the modules above are done. False: the operator presses the button.")]
         public bool AutoRun { get; set; }
 
-        [XmlIgnore, Browsable(false)]
-        public override InstrumentNeed Needs
+        public override bool Shows(string property)
         {
-            get { return new InstrumentNeed(Instrument, InstrumentKind.Load); }
+            bool off = Action == LoadAction.LoadOff;
+            switch (property)
+            {
+                case "Mode":
+                case "Level":
+                case "TurnOff":
+                case "SettleMs": return Action == LoadAction.LoadOn;
+                case "CheckVoltage":
+                case "CheckCurrent": return !off;
+                case "VoltageMin":
+                case "VoltageMax": return !off && CheckVoltage;
+                case "CurrentMinA":
+                case "CurrentMaxA": return !off && CheckCurrent;
+                default: return true;
+            }
+        }
+
+        public override string Problem()
+        {
+            string p = base.Problem();
+            if (p != null || Action == LoadAction.LoadOff) return p;
+            if (Action == LoadAction.LoadOn && Level <= 0) return "set the level of the electronic load.";
+            if (CheckVoltage && VoltageMin > VoltageMax) return "electronic load: voltage min > max.";
+            return CheckCurrent && CurrentMinA > CurrentMaxA ? "electronic load: current min > max." : null;
         }
 
         internal string ActionText()
@@ -88,7 +113,7 @@ namespace LamTester.Modules
             if (Action == LoadAction.LoadOff) return "Load OFF";
             if (Action == LoadAction.Measure) return "Measure voltage / current";
             string unit = Mode == LoadMode.ConstantCurrent ? "A" : Mode == LoadMode.ConstantVoltage ? "V" : Mode == LoadMode.ConstantResistance ? "Ω" : "W";
-            return "Load ON, " + UiUtil.EnumText(Mode) + " " + UiUtil.Num(Level) + " " + unit;
+            return "Load ON, " + UiUtil.EnumText(Mode) + " " + InstrumentView.Num(Level) + " " + unit;
         }
 
         internal string LimitText()
@@ -103,7 +128,7 @@ namespace LamTester.Modules
         public override string Summary()
         {
             string lim = LimitText();
-            return Instrument + ": " + ActionText() + (lim.Length > 0 ? "  [" + lim + "]" : "");
+            return NameShown + ": " + ActionText() + (lim.Length > 0 ? "  [" + lim + "]" : "");
         }
 
         public override ModuleView CreateView(RunContext ctx)

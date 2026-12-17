@@ -40,11 +40,31 @@ namespace LamTester.Model
         [Browsable(false)]
         public List<TestStep> Steps { get; set; }
 
+        /// <summary>Ảnh kèm theo, chỉ có trong file Export XML (PictureFiles). Trong database luôn để trống.</summary>
+        [Browsable(false)]
+        public List<PictureFile> Pictures { get; set; }
+
+        public bool ShouldSerializePictures()
+        {
+            return Pictures != null && Pictures.Count > 0;
+        }
+
         [XmlIgnore, Browsable(false)]
         public int Version { get; set; }
 
         [XmlIgnore, Browsable(false)]
         public long DbId { get; set; }
+
+        /// <summary>Các bước và module đang có ảnh.</summary>
+        public IEnumerable<IHasPicture> WithPicture()
+        {
+            return Steps.Cast<IHasPicture>().Concat(Steps.SelectMany(s => s.Modules).OfType<IHasPicture>()).Where(x => !string.IsNullOrWhiteSpace(x.Image));
+        }
+
+        public List<string> PictureNames()
+        {
+            return WithPicture().Select(x => x.Image).Distinct(System.StringComparer.OrdinalIgnoreCase).ToList();
+        }
 
         public bool UsesUutPort()
         {
@@ -71,7 +91,7 @@ namespace LamTester.Model
     }
 
     /// <summary>Một bước test: chữ hướng dẫn + danh sách module (kiểm tra LED, đo, bật nguồn...).</summary>
-    public class TestStep
+    public class TestStep : IHasPicture
     {
         public TestStep()
         {
@@ -87,12 +107,12 @@ namespace LamTester.Model
         [Category("1. Step"), DisplayName("Step number"), Description("Step number in the TPI, for example 48 or 39–40")]
         public string Number { get; set; }
 
-        [Category("1. Step"), DisplayName("Step text (TPI)"), Description("Text of the step, exactly as in the TPI."),
-         Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+        [Category("1. Step"), DisplayName("Step text (TPI)"), Description("Text of the step, exactly as in the TPI. Press ... for bold, colours and symbols."),
+         Editor(typeof(RichTextEditor), typeof(UITypeEditor))]
         public string Text { get; set; }
 
-        [Category("1. Step"), DisplayName("Note for the operator"), Description("Shown in the blue box below the step text."),
-         Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+        [Category("1. Step"), DisplayName("Note for the operator"), Description("Shown in the blue box below the step text. Press ... for bold, colours and symbols."),
+         Editor(typeof(RichTextEditor), typeof(UITypeEditor))]
         public string Note { get; set; }
 
         [Category("1. Step"), DisplayName("Picture"), Description("Press ... to select a picture (position of LEDs, jumpers, probes...)."),
@@ -108,7 +128,7 @@ namespace LamTester.Model
 
         public string Title()
         {
-            string t = (Text ?? "").Replace("\r", " ").Replace("\n", " ");
+            string t = RichText.Plain(Text).Replace("\r", " ").Replace("\n", " ");
             return (string.IsNullOrEmpty(Section) ? "" : Section + "  ") + (Number ?? "") + "  " + t;
         }
     }

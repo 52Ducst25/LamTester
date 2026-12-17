@@ -11,7 +11,9 @@ namespace LamTester.Data
     public class User
     {
         public long Id { get; set; }
+        /// <summary>Operation ID = mã số nhân viên, cũng là tên đăng nhập. Log test chỉ lưu mã này, tên thì tra trong bảng users.</summary>
         public string Username { get; set; }
+        /// <summary>Tên nhân viên. Tài khoản tạo ở bản cũ có thể còn trống: Admin điền trong màn hình Accounts.</summary>
         public string FullName { get; set; }
         public string Role { get; set; }
         public bool Active { get; set; }

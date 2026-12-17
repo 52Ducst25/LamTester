@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.ComponentModel.Design;
 using System.Drawing.Design;
 using System.Windows.Forms;
 using LamTester.Model;
@@ -10,8 +9,8 @@ namespace LamTester.Modules
 {
     public enum InstructionStyle { Normal, Note, Warning }
 
-    [ModuleInfo("Instruction", "Text (and picture) for the operator. The Warning style shows a red safety box.", Order = 1)]
-    public class InstructionModule : StepModule
+    [ModuleInfo("Instruction", "Text (and picture) for the operator. The Warning style shows a red safety box.", Order = 11, Group = ModuleGroups.Operator)]
+    public class InstructionModule : StepModule, IHasPicture
     {
         public InstructionModule()
         {
@@ -19,7 +18,7 @@ namespace LamTester.Modules
             Style = InstructionStyle.Normal;
         }
 
-        [Category("Content"), DisplayName("Content"), Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
+        [Category("Content"), DisplayName("Content"), Description("Press ... to write the text: bold, colours, bullets, symbols."), Editor(typeof(RichTextEditor), typeof(UITypeEditor))]
         public string Text { get; set; }
 
         [Category("Content"), DisplayName("Style"), Description("Normal: plain text. Note: blue box. Warning: red warning box.")]
@@ -34,7 +33,7 @@ namespace LamTester.Modules
 
         public override string Summary()
         {
-            return (Style == InstructionStyle.Warning ? "⚠ Warning: " : "Instruction: ") + UiUtil.Shorten(Text, 80);
+            return (Style == InstructionStyle.Warning ? "⚠ Warning: " : "Instruction: ") + UiUtil.Shorten(RichText.Plain(Text), 80);
         }
 
         public override ModuleView CreateView(RunContext ctx)
@@ -54,7 +53,7 @@ namespace LamTester.Modules
             else if (m.Style == InstructionStyle.Note) BackColor = Theme.NoteBack;
             SetStatus(warn ? ModuleStatus.Warning : ModuleStatus.Info);
 
-            AddWrapLabel((warn ? "⚠ " : "") + m.Text, warn ? Theme.BigBold : Theme.Big, warn ? Theme.Fail : Theme.Text);
+            AddText((warn ? "⚠ " : "") + m.Text, warn ? Theme.BigBold : Theme.Big, warn ? Theme.Fail : Theme.Text);
             AddImage(m.Image);
             if (m.RequireAck)
             {

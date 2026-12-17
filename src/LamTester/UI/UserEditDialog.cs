@@ -32,7 +32,7 @@ namespace LamTester.UI
             BackColor = Color.White;
 
             int y = 16;
-            _username = Field("User name", ref y);
+            _username = Field("Operation ID", ref y);
             _username.Text = isNew ? "" : user.Username;
             _username.ReadOnly = !isNew;
             _fullName = Field("Full name", ref y);
@@ -100,7 +100,7 @@ namespace LamTester.UI
             {
                 string role = Convert.ToString(_role.SelectedItem);
                 string username = _username.Text;
-                string fullName = _fullName.Text;
+                string fullName = UserRepo.CheckName(_fullName.Text);
                 // ghi lên ổ mạng chung có thể mất vài giây: chạy nền trong hộp chờ
                 if (_user == null)
                 {
@@ -112,7 +112,7 @@ namespace LamTester.UI
                 else
                 {
                     long id = _user.Id;
-                    BusyForm.Run(this, "Saving the account...", () => UserRepo.Update(id, fullName.Trim(), role));
+                    BusyForm.Run(this, "Saving the account...", () => UserRepo.Update(id, fullName, role));
                 }
                 DialogResult = DialogResult.OK;
             }

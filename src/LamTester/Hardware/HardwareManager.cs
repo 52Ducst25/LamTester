@@ -201,6 +201,11 @@ namespace LamTester.Hardware
                         r.PsuText = "No COM port found. Check the USB cable of the power supply and its driver.";
                     else
                         r.PsuText = "No power supply answered *IDN? with '" + s.PsuIdnMatch + "'. Tried: " + string.Join("; ", tried);
+                    if (IsAuto(s.PsuPort))
+                    {
+                        string held = string.Join(", ", InstrumentLibrary.Instruments(s).Where(i => r.Ports.Contains((i.Address ?? "").Trim(), StringComparer.OrdinalIgnoreCase)).Select(i => i.Address.Trim() + " (" + i.Name + ")"));
+                        if (held.Length > 0) r.PsuText += " Not tried, used in Settings > Instruments: " + held + ".";
+                    }
                 }
             }
 
@@ -266,6 +271,20 @@ namespace LamTester.Hardware
             catch (Exception) { }
             try { others.Wait(3500); }
             catch (AggregateException) { }
+        }
+
+        /// <summary>Nguồn / tải mà chương trình đã bật và lệnh tắt không gửi được. "" = đã tắt hết.</summary>
+        public string StillOn()
+        {
+            List<string> l = Instruments.StillOn();
+            if (Psu != null && Psu.LastOutputState == true) l.Insert(0, InstrumentLibrary.MainSupply);
+            return string.Join(", ", l);
+        }
+
+        /// <summary>Câu báo khi lệnh tắt không gửi được hoặc máy không trả lời nữa.</summary>
+        public static string NotOffText(string names)
+        {
+            return "No answer to the OFF command from: " + names + ".\nThe output may still be ON. Switch it off by hand before you touch the board.";
         }
 
         public void Shutdown()

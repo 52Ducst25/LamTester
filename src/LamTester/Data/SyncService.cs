@@ -818,9 +818,7 @@ namespace LamTester.Data
             string now = Db.Now();
             int version = 0;
             long localId = 0;
-            // ảnh của bước và của module Hướng dẫn
-            List<string> images = p.Steps.Select(s => s.Image)
-                .Concat(p.Steps.SelectMany(s => s.Modules.OfType<InstructionModule>().Select(x => x.Image))).ToList();
+            List<string> images = p.PictureNames(); // ảnh của bước và của các module
             WriteShared(d => PushImages(d, images), (c, rev) =>
             {
                 version = ProcedureRepo.InsertNewVersion(c, p.Name, xml, note, user, now, expectedLatest);
@@ -2132,7 +2130,7 @@ namespace LamTester.Data
             return result;
         }
 
-        /// <summary>Các phần tử &lt;Image&gt; (ảnh của bước – TestStep.Image – và của module Hướng dẫn) trong XML của 1 quy trình.</summary>
+        /// <summary>Các phần tử &lt;Image&gt; (ảnh của bước và của các module, xem IHasPicture) trong XML của 1 quy trình.</summary>
         private static List<XmlElement> ImageElements(XmlDocument doc)
         {
             return doc.GetElementsByTagName("Image").OfType<XmlElement>()

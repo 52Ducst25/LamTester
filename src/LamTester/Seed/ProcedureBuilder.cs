@@ -82,16 +82,6 @@ namespace LamTester.Seed
             return Add(m);
         }
 
-        /// <summary>Cảnh báo an toàn (nền đỏ, phải tick "Đã đọc").</summary>
-        public StepBuilder Warn(string text)
-        {
-            var m = new InstructionModule();
-            m.Text = text;
-            m.Style = InstructionStyle.Warning;
-            m.RequireAck = true;
-            return Add(m);
-        }
-
         /// <summary>Danh sách việc cần làm, công nhân tick từng mục.</summary>
         public StepBuilder Check(params string[] items)
         {

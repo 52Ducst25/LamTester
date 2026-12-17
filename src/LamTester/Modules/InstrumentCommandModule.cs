@@ -21,12 +21,11 @@ namespace LamTester.Modules
         [Description("Text matches the pattern")] Text
     }
 
-    [ModuleInfo("Instrument command (SCPI)", "Sends your own SCPI commands to an instrument, as in NI-VISA: write, or write + read and compare the reply.", Order = 23)]
-    public class InstrumentCommandModule : StepModule
+    [ModuleInfo("SCPI command", "For experts: sends your own SCPI commands to an instrument, as in NI-VISA. Write, or write + read and compare the reply.", Order = 23, Group = ModuleGroups.Commands)]
+    public class InstrumentCommandModule : InstrumentModule
     {
         public InstrumentCommandModule()
         {
-            Instrument = "DMM1";
             Commands = "*IDN?";
             Label = "";
             TimeoutMs = 3000;
@@ -39,46 +38,63 @@ namespace LamTester.Modules
             AutoRun = true;
         }
 
-        [Category("1. Command"), DisplayName("Instrument"), Description("Name of the instrument in Settings > Instruments (DMM, load, power supply or any other SCPI instrument)."),
-         TypeConverter(typeof(InstrumentAliasConverter))]
-        public string Instrument { get; set; }
+        [XmlIgnore, Browsable(false)]
+        public override InstrumentKind? Kind
+        {
+            get { return null; }
+        }
 
-        [Category("1. Command"), DisplayName("Commands"),
+        [Category("2. Command"), DisplayName("Commands"),
          Description("One command per line, sent from top to bottom. A command with ? is a query: the program waits for the reply. The reply of the last query is recorded and checked."),
          Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
         public string Commands { get; set; }
 
-        [Category("1. Command"), DisplayName("Name in the log"), Description("Example: Read the frequency. Empty = the commands.")]
+        [Category("2. Command"), DisplayName("Name in the log"), Description("Example: Read the frequency. Empty = the commands.")]
         public string Label { get; set; }
 
-        [Category("1. Command"), DisplayName("Timeout (ms)"), Description("Longest wait for each reply.")]
+        [Category("2. Command"), DisplayName("Timeout (ms)"), Description("Longest wait for each reply.")]
         public int TimeoutMs { get; set; }
 
-        [Category("2. Check the reply"), DisplayName("Check"), Description("None = only record. Number = the first number in the reply must be within Min–Max. Text = the reply must match the pattern.")]
+        [Category("3. PASS / FAIL"), DisplayName("Check the reply"), RefreshProperties(RefreshProperties.All), TypeConverter(typeof(EnumTextConverter)),
+         Description("Only record it, compare the first number in the reply with Min–Max, or compare the text with a pattern.")]
         public ReplyCheck Check { get; set; }
 
-        [Category("2. Check the reply"), DisplayName("Min"), Description("For Check = Number.")]
+        [Category("3. PASS / FAIL"), DisplayName("Min")]
         public double Min { get; set; }
 
-        [Category("2. Check the reply"), DisplayName("Max"), Description("For Check = Number.")]
+        [Category("3. PASS / FAIL"), DisplayName("Max")]
         public double Max { get; set; }
 
-        [Category("2. Check the reply"), DisplayName("Unit"), Description("For Check = Number, only written in the log. The number is not converted.")]
+        [Category("3. PASS / FAIL"), DisplayName("Unit"), Description("Only written in the log. The number is not converted.")]
         public string Unit { get; set; }
 
-        [Category("2. Check the reply"), DisplayName("Pattern (regex)"), Description("For Check = Text. Upper/lower case ignored. Example: ^1$ or PASS")]
+        [Category("3. PASS / FAIL"), DisplayName("Pattern (regex)"), Description("Upper/lower case ignored. Example: ^1$ or PASS")]
         public string Pattern { get; set; }
 
-        [Category("3. Simulation"), DisplayName("Simulated reply"), Description("Used in SIMULATION mode.")]
+        [Category("4. Run"), DisplayName("Simulated reply"), Description("Used in SIMULATION mode.")]
         public string SimulatedReply { get; set; }
 
         [Category("4. Run"), DisplayName("Run automatically"), Description("True: sent by itself when the modules above are done. False: the operator presses the button.")]
         public bool AutoRun { get; set; }
 
-        [XmlIgnore, Browsable(false)]
-        public override InstrumentNeed Needs
+        public override bool Shows(string property)
         {
-            get { return new InstrumentNeed(Instrument, null); }
+            switch (property)
+            {
+                case "Min":
+                case "Max":
+                case "Unit": return Check == ReplyCheck.Number;
+                case "Pattern": return Check == ReplyCheck.Text;
+                default: return true;
+            }
+        }
+
+        public override string Problem()
+        {
+            string p = base.Problem();
+            if (p != null) return p;
+            if (Lines().Length == 0) return "SCPI command without commands.";
+            return Check == ReplyCheck.Number && Min > Max ? "SCPI command: min > max." : null;
         }
 
         internal string[] Lines()
@@ -99,7 +115,7 @@ namespace LamTester.Modules
         public override string Summary()
         {
             string e = Expected();
-            return Instrument + ": " + UiUtil.Shorten(Title(), 60) + (e.Length > 0 ? "  [" + e + (Check == ReplyCheck.Number && !string.IsNullOrEmpty(Unit) ? " " + Unit : "") + "]" : "");
+            return NameShown + ": " + UiUtil.Shorten(Title(), 60) + (e.Length > 0 ? "  [" + e + (Check == ReplyCheck.Number && !string.IsNullOrEmpty(Unit) ? " " + Unit : "") + "]" : "");
         }
 
         public override ModuleView CreateView(RunContext ctx)

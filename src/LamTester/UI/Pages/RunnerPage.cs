@@ -48,6 +48,7 @@ namespace LamTester.UI.Pages
         private bool _finished;
         private bool _polling;
         private int _tick;
+        private readonly string _psuName;
 
         public RunnerPage(MainForm main, TestProcedure proc, string serial, string workOrder, RunContext ctx)
         {
@@ -124,7 +125,10 @@ namespace LamTester.UI.Pages
                 top.Resize += fit;
                 right.Resize += fit;
             }
-            _psuLabel = UiUtil.MakeLabel("Supply: —", Theme.BigBold, Theme.Muted);
+            // nhãn này chỉ biết nguồn OWON SP6101: quy trình không dùng thì ẩn, dùng thêm nguồn khác thì ghi rõ tên
+            _psuName = proc.Instruments().Any(n => n.Kind == InstrumentKind.Supply) ? "OWON: " : "Supply: ";
+            _psuLabel = UiUtil.MakeLabel(_psuName + "—", Theme.BigBold, Theme.Muted);
+            _psuLabel.Visible = proc.UsesPowerSupply();
             _psuLabel.Margin = new Padding(0, 10, 14, 0);
             right.Controls.Add(_psuLabel);
             Button estop = UiUtil.DangerButton("POWER OFF", 150, 42);
@@ -296,7 +300,7 @@ namespace LamTester.UI.Pages
             var r = e.Bounds;
             TextRenderer.DrawText(e.Graphics, icon, Theme.BaseBold, new Rectangle(r.X + 6, r.Y, 22, r.Height), c,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
-            string text = (s.Section ?? "") + "  " + (s.Number ?? "") + "   " + (s.Text ?? "").Replace("\r", " ").Replace("\n", " ");
+            string text = (s.Section ?? "") + "  " + (s.Number ?? "") + "   " + RichText.Plain(s.Text).Replace("\r", " ").Replace("\n", " ");
             TextRenderer.DrawText(e.Graphics, text, current ? Theme.BaseBold : Theme.Base, new Rectangle(r.X + 30, r.Y, r.Width - 34, r.Height),
                 current ? Theme.Primary : Theme.Text, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
@@ -435,6 +439,7 @@ namespace LamTester.UI.Pages
             _timer.Stop();
             if (_view != null) _view.CancelAll();
             Session.Hardware.EmergencyOff(); // luôn tắt nguồn khi kết thúc
+            string on = Session.Hardware.StillOn();
             if (_ctx.Uut != null) _ctx.Uut.Release();
             while (true)
             {
@@ -453,6 +458,7 @@ namespace LamTester.UI.Pages
             TestLog.TryWrite(_runId); // file log logs\<WO>\...; lỗi ghi file không ảnh hưởng kết quả đã lưu trong database
             SyncService.TestRunning = false;
             SyncService.RequestSync(); // gửi kết quả lên ổ mạng chung ngay (nếu có), chạy nền
+            if (on.Length > 0) UiUtil.Error(this, HardwareManager.NotOffText(on)); // sau khi đã lưu xong kết quả
             if (showResult) _main.ShowResult(_runId);
         }
 
@@ -465,7 +471,13 @@ namespace LamTester.UI.Pages
             if (_ctx.Psu != null && _ctx.Psu.IsSimulated) _ctx.Psu.EmergencyOff();
             try { RunRepo.AppendRemark(_runId, "POWER OFF pressed at step " + _proc.Steps[Math.Max(0, _index)].Number); }
             catch (Exception) { }
-            _psuLabel.Text = "Supply: OFF";
+            string on = Session.Hardware.StillOn();
+            if (on.Length > 0)
+            {
+                UiUtil.Error(this, HardwareManager.NotOffText(on));
+                return;
+            }
+            _psuLabel.Text = _psuName + "OFF";
             _psuLabel.ForeColor = Theme.Fail;
             UiUtil.Info(this, (_proc.Instruments().Any(n => n.Kind != InstrumentKind.DMM) ? "All power supplies and electronic loads are OFF." : "The power supply is OFF.") + "\nWhen ready, press \"Repeat step\" (a step that switches the supply on will switch it on again) or \"Stop test\".");
         }
@@ -481,13 +493,13 @@ namespace LamTester.UI.Pages
             if (psu == null || _polling) return;
             if (psu.LastOutputState != true)
             {
-                _psuLabel.Text = "Supply: OFF";
+                _psuLabel.Text = _psuName + "OFF";
                 _psuLabel.ForeColor = Theme.Muted;
                 return;
             }
-            if (!_psuLabel.Text.StartsWith("Supply: ON"))
+            if (!_psuLabel.Text.StartsWith(_psuName + "ON"))
             {
-                _psuLabel.Text = "Supply: ON";
+                _psuLabel.Text = _psuName + "ON";
                 _psuLabel.ForeColor = Theme.Pass;
             }
             if (_view != null && _view.IsBusy && _tick % 3 != 0) return; // bớt đọc khi module đang dùng nguồn
@@ -497,7 +509,7 @@ namespace LamTester.UI.Pages
                 double v = await psu.MeasureVoltageAsync();
                 double a = await psu.MeasureCurrentAsync();
                 if (IsDisposed || _finished) return;
-                _psuLabel.Text = "Supply: ON  " + UiUtil.Num(v) + " V  " + UiUtil.Num(a) + " A";
+                _psuLabel.Text = _psuName + "ON  " + UiUtil.Num(v) + " V  " + UiUtil.Num(a) + " A";
                 _psuLabel.ForeColor = Theme.Pass;
                 double trip = Session.Settings.OverCurrentTripA;
                 if (trip > 0 && a > trip)
@@ -507,16 +519,18 @@ namespace LamTester.UI.Pages
                     // lỗi ghi ghi chú không được làm mất cảnh báo QUÁ DÒNG bên dưới
                     try { RunRepo.AppendRemark(_runId, "Overcurrent " + UiUtil.Num(a) + " A > " + UiUtil.Num(trip) + " A at step " + _proc.Steps[_index].Number + ": supply switched off automatically"); }
                     catch (Exception) { }
-                    _psuLabel.Text = "Supply: OFF (overcurrent)";
+                    string on = Session.Hardware.StillOn();
+                    _psuLabel.Text = _psuName + (on.Length == 0 ? "OFF (overcurrent)" : "overcurrent");
                     _psuLabel.ForeColor = Theme.Fail;
-                    UiUtil.Error(this, "OVERCURRENT: " + UiUtil.Num(a) + " A (trip level " + UiUtil.Num(trip) + " A).\nThe power supply was switched OFF. Check the board / the wiring before you continue.");
+                    UiUtil.Error(this, "OVERCURRENT: " + UiUtil.Num(a) + " A (trip level " + UiUtil.Num(trip) + " A).\n" +
+                                        (on.Length == 0 ? "The power supply was switched OFF. Check the board / the wiring before you continue." : HardwareManager.NotOffText(on)));
                 }
             }
             catch (Exception ex)
             {
                 if (!IsDisposed)
                 {
-                    _psuLabel.Text = "Supply: connection lost?";
+                    _psuLabel.Text = _psuName + "connection lost?";
                     _psuLabel.ForeColor = Theme.Fail;
                     Audit.Log("PSU_POLL_ERROR", ex.Message);
                 }

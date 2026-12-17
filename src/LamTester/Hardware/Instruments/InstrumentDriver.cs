@@ -105,7 +105,7 @@ namespace LamTester.Hardware.Instruments
         }
     }
 
-    /// <summary>Thiết bị của máy này: tên dùng trong quy trình (DMM1, LOAD1, PSU1...) → loại máy + địa chỉ.</summary>
+    /// <summary>Thiết bị nối với máy này: model nào, nối vào đâu. Module chỉ ghi tên model, mỗi máy tự biết model đó nằm ở cổng nào.</summary>
     public class InstrumentConfig
     {
         public InstrumentConfig()
@@ -116,25 +116,32 @@ namespace LamTester.Hardware.Instruments
             Match = "";
         }
 
-        [XmlAttribute, DisplayName("1. Name"),
-         Description("Name used in the procedures, for example DMM1, LOAD1, PSU1. Use the same name on every PC; the type and the address can be different.")]
-        public string Alias { get; set; }
-
-        [XmlAttribute, DisplayName("2. Instrument type"), Description("Command set of the instrument (see the tab Command library)."),
+        [XmlAttribute, DisplayName("1. Model"), Description("Model of the instrument. A model that is not in the list: see the tab Command library."),
          TypeConverter(typeof(DriverNameConverter))]
         public string Driver { get; set; }
 
-        [XmlAttribute, DisplayName("3. Address"),
+        [XmlAttribute, DisplayName("2. Connected to"),
          Description("COM5 = COM port (RS232, or USB shown as a COM port).  192.168.1.50 or 192.168.1.50:5025 = LAN.  USB0::...::INSTR, GPIB0::16::INSTR = NI-VISA."),
          TypeConverter(typeof(InstrumentAddressConverter))]
         public string Address { get; set; }
 
-        [XmlAttribute, DisplayName("4. Baud rate"), Description("COM port only. 0 = the default of the instrument type. Must be the same as in the menu of the instrument.")]
+        [XmlAttribute, DisplayName("3. Baud rate"), Description("COM port only. 0 = the default of the model. Must be the same as in the menu of the instrument.")]
         public int Baud { get; set; }
 
-        [XmlAttribute, DisplayName("5. *IDN? must contain"),
+        [XmlAttribute, DisplayName("4. *IDN? must contain"),
          Description("Optional, for example the serial number. Prevents a test with the wrong instrument when two COM ports are swapped. Empty = not checked.")]
         public string Match { get; set; }
+
+        [XmlAttribute, DisplayName("5. Own name"),
+         Description("Only needed when two instruments of the same model are connected, for example 'DMM left' and 'DMM right'. Empty = the model is the name. The modules show this name in their Model list.")]
+        public string Alias { get; set; }
+
+        /// <summary>Tên dùng trong module: tên riêng nếu có, không thì là model.</summary>
+        [XmlIgnore, Browsable(false)]
+        public string Name
+        {
+            get { return string.IsNullOrWhiteSpace(Alias) ? Driver : Alias.Trim(); }
+        }
 
         public bool SameAs(InstrumentConfig o)
         {
@@ -143,7 +150,7 @@ namespace LamTester.Hardware.Instruments
 
         public override string ToString()
         {
-            return Alias;
+            return Name;
         }
     }
 
@@ -190,6 +197,9 @@ namespace LamTester.Hardware.Instruments
     /// </summary>
     public static class InstrumentLibrary
     {
+        /// <summary>Nguồn chính của trạm, khai báo ở Settings nhóm 2 (chương trình tự dò cổng). Không nằm trong danh sách Instruments.</summary>
+        public const string MainSupply = "OWON SP6101";
+
         public static readonly CommandKey[] Keys =
         {
             new CommandKey("Idn", "Identification"),
@@ -255,20 +265,20 @@ namespace LamTester.Hardware.Instruments
             var list = new List<InstrumentDriver>();
 
             // ----- DMM -----
-            InstrumentDriver d = New("DMM: 34401A compatible", InstrumentKind.DMM, 9600, 5025,
-                Checked + "(HP/Agilent 34401A). Many newer DMMs accept the same commands; add Capacitance / Temperature if the DMM has them.",
+            InstrumentDriver d = New("HP / Agilent / Keysight 34401A", InstrumentKind.DMM, 9600, 5025,
+                Checked + "Many other DMMs accept the same commands; add Capacitance / Temperature if the DMM has them.",
                 "Remote", "SYST:REM", "Local", "SYST:LOC", "Error", "SYST:ERR?",
                 "Dcv", "CONF:VOLT:DC", "Acv", "CONF:VOLT:AC", "Dci", "CONF:CURR:DC", "Aci", "CONF:CURR:AC", "Res", "CONF:RES", "Fres", "CONF:FRES",
                 "Cont", "CONF:CONT", "Diod", "CONF:DIOD", "Freq", "CONF:FREQ", "Per", "CONF:PER", "Range", "SENS:{fn}:RANG {0}", "Read", "READ?");
             list.Add(d);
 
-            d = New("DMM: Keithley 2000", InstrumentKind.DMM, 9600, 0, Checked + "GPIB address is 16 from the factory.",
+            d = New("Keithley 2000", InstrumentKind.DMM, 9600, 0, Checked + "GPIB address is 16 from the factory.",
                 "Error", "SYST:ERR?",
                 "Dcv", "CONF:VOLT:DC", "Acv", "CONF:VOLT:AC", "Dci", "CONF:CURR:DC", "Aci", "CONF:CURR:AC", "Res", "CONF:RES", "Fres", "CONF:FRES",
                 "Cont", "CONF:CONT", "Diod", "CONF:DIOD", "Freq", "CONF:FREQ", "Per", "CONF:PER", "Temp", "CONF:TEMP", "Range", "SENS:{fn}:RANG {0}", "Read", "READ?");
             list.Add(d);
 
-            d = New("DMM: Keithley DMM6500", InstrumentKind.DMM, 9600, 5025,
+            d = New("Keithley DMM6500", InstrumentKind.DMM, 9600, 5025,
                 "Commands taken from an open-source driver and the user manual. Not tried on a real instrument yet. The DMM must be set to the SCPI command set.",
                 "Error", "SYST:ERR?",
                 "Dcv", "SENS:FUNC \"VOLT:DC\" | SENS:VOLT:DC:RANG:AUTO 1", "Acv", "SENS:FUNC \"VOLT:AC\" | SENS:VOLT:AC:RANG:AUTO 1",
@@ -278,7 +288,7 @@ namespace LamTester.Hardware.Instruments
                 "Cap", "SENS:FUNC \"CAP\" | SENS:CAP:RANG:AUTO 1", "Temp", "SENS:FUNC \"TEMP\"", "Range", "SENS:{fn}:RANG {0}", "Read", "READ?");
             list.Add(d);
 
-            d = New("DMM: OWON XDM1041 / 1241 / 2041", InstrumentKind.DMM, 115200, 0,
+            d = New("OWON XDM1041 / 1241 / 2041", InstrumentKind.DMM, 115200, 0,
                 "Commands taken from a list tried by users on an XDM1041. No 4-wire command known. The DMM has no error query: a command it does not know is ignored without a message.",
                 "Remote", "SYST:REM", "Local", "SYST:LOC",
                 "Dcv", "CONF:VOLT:DC AUTO", "Acv", "CONF:VOLT:AC AUTO", "Dci", "CONF:CURR:DC AUTO", "Aci", "CONF:CURR:AC AUTO", "Res", "CONF:RES AUTO",
@@ -287,7 +297,7 @@ namespace LamTester.Hardware.Instruments
             d.SwitchMs = 1500; // máy đo liên tục, MEAS1? trả về số đo gần nhất: phải chờ số đo của chức năng mới
             list.Add(d);
 
-            d = New("DMM: BK Precision 2831E / 5491B", InstrumentKind.DMM, 9600, 0, Checked + "The meter repeats every character (Echo = True).",
+            d = New("BK Precision 2831E / 5491B", InstrumentKind.DMM, 9600, 0, Checked + "The meter repeats every character (Echo = True).",
                 "Error", ":SYST:ERR?",
                 "Dcv", ":FUNC VOLT:DC | :VOLT:DC:RANG:AUTO ON", "Acv", ":FUNC VOLT:AC | :VOLT:AC:RANG:AUTO ON",
                 "Dci", ":FUNC CURR:DC | :CURR:DC:RANG:AUTO ON", "Aci", ":FUNC CURR:AC | :CURR:AC:RANG:AUTO ON", "Res", ":FUNC RES | :RES:RANG:AUTO ON",
@@ -297,43 +307,43 @@ namespace LamTester.Hardware.Instruments
             list.Add(d);
 
             // ----- Tải điện tử -----
-            list.Add(New("Load: Keithley 2380", InstrumentKind.Load, 9600, 0, Checked, SimpleLoad));
-            list.Add(New("Load: BK Precision 8600", InstrumentKind.Load, 4800, 0,
+            list.Add(New("Keithley 2380", InstrumentKind.Load, 9600, 0, Checked, SimpleLoad));
+            list.Add(New("BK Precision 8600", InstrumentKind.Load, 4800, 0,
                 NotChecked + "Uses the same commands as the Keithley 2380. The older BK 8500 series (not 8500B) does not use SCPI and cannot be used.", SimpleLoad));
-            d = New("Load: OWON OEL15 / OEL30", InstrumentKind.Load, 115200, 0,
+            d = New("OWON OEL15 / OEL30", InstrumentKind.Load, 115200, 0,
                 "Commands taken from an open-source driver tried on an OEL1530.", SimpleLoad);
             d.Set("Error", "");
             d.GapMs = 50;
             list.Add(d);
-            list.Add(New("Load: Siglent SDL1000X", InstrumentKind.Load, 9600, 5025, Checked,
+            list.Add(New("Siglent SDL1000X", InstrumentKind.Load, 9600, 5025, Checked,
                 "SetCC", ":SOUR:FUNC CURR | :SOUR:CURR:LEV:IMM {0}", "SetCV", ":SOUR:FUNC VOLT | :SOUR:VOLT:LEV:IMM {0}",
                 "SetCR", ":SOUR:FUNC RES | :SOUR:RES:LEV:IMM {0}", "SetCP", ":SOUR:FUNC POW | :SOUR:POW:LEV:IMM {0}",
                 "InputOn", ":SOUR:INP:STAT ON", "InputOff", ":SOUR:INP:STAT OFF", "MeasV", "MEAS:VOLT:DC?", "MeasI", "MEAS:CURR:DC?"));
 
             // ----- Nguồn -----
-            d = New("Supply: Keithley 2260B", InstrumentKind.Supply, 9600, 2268, Checked, SimpleSupply);
+            d = New("Keithley 2260B", InstrumentKind.Supply, 9600, 2268, Checked, SimpleSupply);
             d.Set("Remote", "");
             d.Set("Local", "");
             d.Set("OutOn", "OUTP ON");
             d.Set("OutOff", "OUTP OFF");
             list.Add(d);
-            d = New("Supply: Keithley 2230G (3 channels)", InstrumentKind.Supply, 9600, 0,
+            d = New("Keithley 2230G (3 channels)", InstrumentKind.Supply, 9600, 0,
                 "Commands taken from an open-source driver. NOT CHECKED: Output ON / OFF. Output OFF switches all channels off.", SimpleSupply);
             d.Set("Select", "INST:SEL CH{ch}");
             d.Set("OutOn", "SOUR:OUTP:ENAB 1 | OUTP 1");
             d.Channels = 3;
             list.Add(d);
-            list.Add(New("Supply: BK Precision 9120 series", InstrumentKind.Supply, 9600, 0, Checked, SimpleSupply));
-            d = New("Supply: BK Precision 9130 (3 channels)", InstrumentKind.Supply, 9600, 0, Checked, SimpleSupply);
+            list.Add(New("BK Precision 9120 series", InstrumentKind.Supply, 9600, 0, Checked, SimpleSupply));
+            d = New("BK Precision 9130 (3 channels)", InstrumentKind.Supply, 9600, 0, Checked, SimpleSupply);
             d.Set("Select", "INST:NSEL {ch}");
             d.Channels = 3;
             list.Add(d);
-            d = New("Supply: BK Precision MPS (4 channels)", InstrumentKind.Supply, 9600, 5025, Checked + "Set Channels to the number of installed modules.", SimpleSupply);
+            d = New("BK Precision MPS (4 channels)", InstrumentKind.Supply, 9600, 5025, Checked + "Set Channels to the number of installed modules.", SimpleSupply);
             d.Set("Select", "INST {ch0}");
             d.Channels = 4;
             list.Add(d);
-            list.Add(New("Supply: BK Precision 9115 / 9200", InstrumentKind.Supply, 4800, 0, NotChecked + "Uses the same commands as the BK 9120 series.", SimpleSupply));
-            d = New("Supply: OWON SP series", InstrumentKind.Supply, 115200, 0,
+            list.Add(New("BK Precision 9115 / 9200", InstrumentKind.Supply, 4800, 0, NotChecked + "Uses the same commands as the BK 9120 series.", SimpleSupply));
+            d = New("OWON SP series (not the SP6101)", InstrumentKind.Supply, 115200, 0,
                 "Same commands as the OWON SP6101 settings of this program. Not tried on a real instrument yet.", SimpleSupply);
             d.Set("Error", "");
             d.Set("OutOn", "OUTP ON");
@@ -342,7 +352,7 @@ namespace LamTester.Hardware.Instruments
             list.Add(d);
 
             // ----- Khác -----
-            list.Add(New("Other SCPI instrument", InstrumentKind.Other, 9600, 5025, "For the module Instrument command (SCPI) only: no measuring commands."));
+            list.Add(New("Other SCPI instrument", InstrumentKind.Other, 9600, 5025, "For the module SCPI command only: no measuring commands."));
             return list;
         }
 
@@ -363,12 +373,122 @@ namespace LamTester.Hardware.Instruments
 
         public static List<InstrumentDriver> Custom(AppSettings s)
         {
-            return Read<DriverList>(s == null ? "" : s.InstrumentDriversXml).Items.Where(d => !string.IsNullOrEmpty(d.Name)).ToList();
+            List<InstrumentDriver> l = Read<DriverList>(s == null ? "" : s.InstrumentDriversXml).Items.Where(d => !string.IsNullOrEmpty(d.Name)).ToList();
+            foreach (InstrumentDriver d in l) d.Name = ModelName(d.Name);
+            return l;
         }
 
         public static List<InstrumentConfig> Instruments(AppSettings s)
         {
-            return Read<InstrumentList>(s == null ? "" : s.InstrumentsXml).Items;
+            List<InstrumentConfig> l = Read<InstrumentList>(s == null ? "" : s.InstrumentsXml).Items;
+            foreach (InstrumentConfig c in l) c.Driver = ModelName(c.Driver);
+            return l;
+        }
+
+        /// <summary>Bản 16/12/2026 lưu tên có loại máy ở trước ("DMM: Keithley 2000"): đổi sang tên model đang dùng.</summary>
+        internal static string ModelName(string stored)
+        {
+            string n = (stored ?? "").Trim();
+            foreach (string kind in new[] { "DMM: ", "Load: ", "Supply: " })
+            {
+                if (n.StartsWith(kind, StringComparison.Ordinal)) n = n.Substring(kind.Length);
+            }
+            if (n == "34401A compatible") return "HP / Agilent / Keysight 34401A";
+            return n == "OWON SP series" ? "OWON SP series (not the SP6101)" : n;
+        }
+
+        /// <summary>Thiết bị của máy này ứng với tên ghi trong module: đúng tên trước, rồi tới đúng model. null = máy này chưa khai báo.</summary>
+        public static InstrumentConfig Find(IEnumerable<InstrumentConfig> configs, string name)
+        {
+            List<InstrumentConfig> l = configs.ToList();
+            return l.FirstOrDefault(c => Same(c.Name, name)) ?? l.FirstOrDefault(c => Same(c.Driver, name));
+        }
+
+        /// <summary>
+        /// Như trên, nhưng không nhận bừa khi máy này có tên riêng: module ghi "Keithley 2000" chỉ được dùng máy "DMM left" (cùng model)
+        /// khi đó là máy duy nhất của model này và quy trình không gọi riêng "DMM left". Nếu không, 2 đồng hồ bị đọc thành 1. null = chưa khai báo.
+        /// </summary>
+        public static InstrumentConfig Find(IEnumerable<InstrumentConfig> configs, string name, IEnumerable<InstrumentNeed> needs)
+        {
+            List<InstrumentConfig> l = configs.ToList();
+            InstrumentConfig exact = l.FirstOrDefault(c => Same(c.Name, name));
+            if (exact != null) return exact;
+            List<InstrumentConfig> model = l.Where(c => Same(c.Driver, name)).ToList();
+            return model.Count == 1 && !needs.Any(n => Same(n.Alias, model[0].Name)) ? model[0] : null;
+        }
+
+        /// <summary>Danh sách để chọn trong module: thiết bị đã nối với máy này trước, rồi mọi model khác trong thư viện. kind = null: mọi loại.</summary>
+        public static List<string> Names(AppSettings s, InstrumentKind? kind)
+        {
+            List<InstrumentDriver> drivers = Drivers(s).Where(d => !kind.HasValue || d.Kind == kind.Value).OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            IEnumerable<string> here = Instruments(s).Where(c => drivers.Any(d => Same(d.Name, c.Driver))).Select(c => c.Name);
+            return here.Concat(drivers.Select(d => d.Name)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        /// <summary>Bộ lệnh ứng với tên ghi trong module (tên model, hoặc tên riêng đã khai báo ở máy này). null = không biết.</summary>
+        public static InstrumentDriver DriverOf(AppSettings s, string name)
+        {
+            List<InstrumentDriver> drivers = Drivers(s);
+            InstrumentConfig c = Find(Instruments(s), name);
+            return (c == null ? null : drivers.FirstOrDefault(d => Same(d.Name, c.Driver))) ?? drivers.FirstOrDefault(d => Same(d.Name, name));
+        }
+
+        /// <summary>Thiết bị này đang nối vào đâu trên máy này. "" = chưa chọn.</summary>
+        public static string PortOf(AppSettings s, string name)
+        {
+            if (Same(name, MainSupply)) return HardwareManager.IsAuto(s.PsuPort) ? "AUTO" : s.PsuPort.Trim();
+            InstrumentConfig c = Find(Instruments(s), name);
+            return c == null ? "" : c.Address;
+        }
+
+        /// <summary>Ghi vào cài đặt s: thiết bị này nối vào port (trống = bỏ khỏi máy này). Trả về câu báo lỗi, null = được.</summary>
+        public static string SetPort(AppSettings s, string name, string port)
+        {
+            port = (port ?? "").Trim();
+            string use = (s.UutPort ?? "").Trim();
+            if (use.Length > 0 && Same(port, use)) return port + " is the port of the UUT. Select another port.";
+            List<InstrumentConfig> all = Instruments(s);
+            if (Same(name, MainSupply))
+            {
+                if (!HardwareManager.IsAuto(port) && !InstrumentLink.IsCom(port)) return "Select AUTO or a COM port, for example COM5.";
+                InstrumentConfig other = port.Length == 0 ? null : all.FirstOrDefault(x => Same(x.Address, port));
+                if (other != null) return UsedFor(port, other);
+                s.PsuPort = HardwareManager.IsAuto(port) ? "AUTO" : port.ToUpperInvariant();
+                return null;
+            }
+            // chỉ lấy đúng tên: "Keithley 2000" không được sửa cổng của "DMM left" (cùng model, máy khác)
+            InstrumentConfig c = all.FirstOrDefault(x => Same(x.Name, name));
+            if (port.Length == 0)
+            {
+                InstrumentConfig owner = c ?? Find(all, name);
+                if (c == null && owner != null) return "This port belongs to '" + owner.Name + "'. Select that name as the model to change it.";
+                if (c != null && string.IsNullOrWhiteSpace(c.Alias)) all.Remove(c);
+                else if (c != null) c.Address = ""; // có tên riêng: giữ tên, baud rate và số serial để chọn lại cổng khác
+            }
+            else
+            {
+                string error = InstrumentLink.CheckAddress(port);
+                if (error != null) return error;
+                InstrumentConfig twin = all.FirstOrDefault(x => x != c && Same(x.Address, port));
+                if (twin != null) return UsedFor(port, twin);
+                IPowerSupply psu = Session.Hardware == null ? null : Session.Hardware.Psu;
+                string supply = !HardwareManager.IsAuto(s.PsuPort) ? s.PsuPort : psu != null && !psu.IsSimulated ? psu.PortName : "";
+                if (Same(supply, port)) return port + " is already used for " + MainSupply + ".";
+                if (c == null)
+                {
+                    InstrumentDriver d = Drivers(s).FirstOrDefault(x => Same(x.Name, name));
+                    if (d == null) return "'" + name.Trim() + "' is an own name that is not set up on this PC. Add it in Settings > Instruments (Own name), or with Set up... on the equipment page.";
+                    all.Add(c = new InstrumentConfig { Driver = d.Name });
+                }
+                c.Address = InstrumentLink.IsCom(port) ? port.ToUpperInvariant() : port;
+            }
+            s.InstrumentsXml = ToXml(all);
+            return null;
+        }
+
+        private static string UsedFor(string port, InstrumentConfig c)
+        {
+            return port + " is already used for " + c.Name + ". If that instrument is no longer connected there: select it as the model and clear its port, or delete it in Settings > Instruments.";
         }
 
         public static string ToXml(IEnumerable<InstrumentDriver> custom)
