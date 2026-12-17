@@ -1,0 +1,17 @@
+﻿Termite 3.4 - RS232 terminal by CompuPhase
+https://www.compuphase.com/software_termite.htm
+
+Termite.exe in this folder is the original, unmodified file from termite-3.4.zip
+of the CompuPhase web site. Copyright CompuPhase. Termite is freeware: it may be
+used and distributed without limitations, also commercially.
+SHA-256: 45B307E129AC3A8E6CB75117122A2D0232E0CCB4FB5C1410874CD41140EF165D
+
+Log_File.flt is the original, unmodified "Log file" plug-in from
+termite_filter_logfile.zip of the same web site. Copyright CompuPhase 2010-2015,
+zlib/libpng license (free to use and distribute, provided "as is").
+SHA-256: 6043175AB21ED9795FF44CFA9EB96799329E3DDC1D79DF9AB19EFD2531588063
+
+LAM 007 Tester copies both files to C:\Spartronics\LAM\termite and starts Termite
+from there, with its own Termite.ini, to send commands to the UUT. The plug-in
+writes the received data to C:\Spartronics\LAM\termite\termite.log, and the
+program reads the reply from that file.

@@ -1,0 +1,6 @@
+﻿LAM007_shared.db trong thư mục này là database TRỐNG (chỉ có tài khoản 1895 và quy trình), dùng để đưa lên ổ chung công ty.
+
+- Ổ chung chưa có log test thật: chép lên được. Làm theo docs\HUONG_DAN.md, mục 5.9, phần "Muốn thay bằng database mới".
+- Ổ chung đã có log test thật: KHÔNG chép lên nữa. Chép đè sẽ mất log test và tài khoản đã lưu.
+
+Mang code mới lên công ty: xem docs\HUONG_DAN.md, mục 5.9.

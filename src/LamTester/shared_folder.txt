@@ -1,0 +1,9 @@
+﻿# Thư mục trên ổ chung công ty đang chứa file LAM007_shared.db.
+# Ghi đường dẫn vào dòng cuối và bỏ dấu # ở đầu dòng. Nên dùng dạng \\MAYCHU\thu_muc, không dùng ký tự ổ như Z:
+#
+# Máy nào chưa chọn Shared folder trong Settings sẽ tự nối vào database ở đây, và chỉ khi đọc được file đó.
+# Ở nhà không vào được ổ chung thì chương trình vẫn chạy độc lập. Chương trình không tự tạo database chung mới.
+#
+# Ví dụ:
+# \\SERVER\LAM007
+Z:\DUC\LAM db

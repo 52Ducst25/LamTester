@@ -1,0 +1,183 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{7C1D2E3F-4A5B-4C6D-8E9F-0A1B2C3D4E5F}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>LamTester</RootNamespace>
+    <AssemblyName>LamTester</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <!-- Source files are UTF-8 (Vietnamese text) -->
+    <CodePage>65001</CodePage>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Design" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Data.SQLite">
+      <HintPath>..\..\lib\SQLite\System.Data.SQLite.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="AppPaths.cs" />
+    <Compile Include="Session.cs" />
+    <Compile Include="SelfTest.cs" />
+    <Compile Include="SelfTestInstruments.cs" />
+    <Compile Include="FakeTermite.cs" />
+    <Compile Include="AppUpdater.cs" />
+    <Compile Include="Data\AppSettings.cs" />
+    <Compile Include="Data\Audit.cs" />
+    <Compile Include="Data\SqliteDb.cs" />
+    <Compile Include="Data\Db.cs" />
+    <Compile Include="Data\NetPath.cs" />
+    <Compile Include="Data\StationMemory.cs" />
+    <Compile Include="Data\SyncService.cs" />
+    <Compile Include="Data\PasswordHasher.cs" />
+    <Compile Include="Data\ProcedureRepo.cs" />
+    <Compile Include="Data\RunRepo.cs" />
+    <Compile Include="Data\User.cs" />
+    <Compile Include="Data\UserRepo.cs" />
+    <Compile Include="Model\ModuleResult.cs" />
+    <Compile Include="Model\ProcedureSerializer.cs" />
+    <Compile Include="Model\TestProcedure.cs" />
+    <Compile Include="Modules\StepModule.cs" />
+    <Compile Include="Modules\ModuleView.cs" />
+    <Compile Include="Modules\InstructionModule.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Modules\ChecklistModule.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Modules\ConfirmModule.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Modules\StateCheckModule.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Modules\MeasureModule.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Modules\TextInputModule.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Modules\PowerSupplyModule.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Modules\SerialCommandModule.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Modules\DelayModule.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Modules\InstrumentView.cs" />
+    <Compile Include="Modules\DmmModule.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Modules\LoadModule.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Modules\SupplyModule.cs" />
+    <Compile Include="Modules\InstrumentCommandModule.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Hardware\IPowerSupply.cs" />
+    <Compile Include="Hardware\OwonPowerSupply.cs" />
+    <Compile Include="Hardware\SimulatedPowerSupply.cs" />
+    <Compile Include="Hardware\TermiteLink.cs" />
+    <Compile Include="Hardware\HardwareManager.cs" />
+    <Compile Include="Hardware\Instruments\InstrumentLink.cs" />
+    <Compile Include="Hardware\Instruments\VisaLink.cs" />
+    <Compile Include="Hardware\Instruments\InstrumentDriver.cs" />
+    <Compile Include="Hardware\Instruments\Instrument.cs" />
+    <Compile Include="Hardware\Instruments\InstrumentSimulator.cs" />
+    <Compile Include="Hardware\Instruments\InstrumentHub.cs" />
+    <Compile Include="Seed\ProcedureBuilder.cs" />
+    <Compile Include="Seed\Lam007Procedure.cs" />
+    <Compile Include="Reports\CsvExport.cs" />
+    <Compile Include="Reports\ReportBuilder.cs" />
+    <Compile Include="Reports\TestLog.cs" />
+    <Compile Include="UI\Theme.cs" />
+    <Compile Include="UI\UiUtil.cs" />
+    <Compile Include="UI\VStackPanel.cs" />
+    <Compile Include="UI\Editors.cs" />
+    <Compile Include="UI\InputBox.cs" />
+    <Compile Include="UI\BusyForm.cs" />
+    <Compile Include="UI\FailDialog.cs" />
+    <Compile Include="UI\StepView.cs" />
+    <Compile Include="UI\MainForm.cs" />
+    <Compile Include="UI\UserManagerForm.cs" />
+    <Compile Include="UI\UserEditDialog.cs" />
+    <Compile Include="UI\SettingsForm.cs" />
+    <Compile Include="UI\InstrumentsForm.cs" />
+    <Compile Include="UI\LogViewerForm.cs" />
+    <Compile Include="UI\ProcedureEditorForm.cs" />
+    <Compile Include="UI\StepPreviewForm.cs" />
+    <Compile Include="UI\Pages\LoginPage.cs" />
+    <Compile Include="UI\NewProcedureForm.cs" />
+    <Compile Include="UI\Pages\BoardPage.cs" />
+    <Compile Include="UI\Pages\EquipmentPage.cs" />
+    <Compile Include="UI\Pages\ScanPage.cs" />
+    <Compile Include="UI\Pages\RunnerPage.cs" />
+    <Compile Include="UI\Pages\ResultPage.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+    <Content Include="..\..\lib\SQLite\x86\SQLite.Interop.dll">
+      <Link>x86\SQLite.Interop.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\lib\SQLite\x64\SQLite.Interop.dll">
+      <Link>x64\SQLite.Interop.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="shared_folder.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\lib\Termite\Termite.exe">
+      <Link>termite\Termite.exe</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\lib\Termite\Log_File.flt">
+      <Link>termite\Log_File.flt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\lib\Termite\ABOUT_TERMITE.txt">
+      <Link>termite\ABOUT_TERMITE.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

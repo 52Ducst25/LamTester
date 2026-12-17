@@ -1,0 +1,3265 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestProcedure xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>LAM007</Name>
+  <PartNumber>810-231016-007</PartNumber>
+  <DocumentRef>TPI 510-231016-007 rev B (Draft V5)</DocumentRef>
+  <Description>PCBA,INTFC,CTRL,VORTEX,XY5+ – functional test. Nguồn +24 V / 5 A từ OWON SP6101 vào J7. Lệnh COM tới UUT gửi tự động (thay Termite).</Description>
+  <Steps>
+    <TestStep>
+      <Section>4–7</Section>
+      <SectionTitle>Pre-Requisites, Preparation and Test set-up</SectionTitle>
+      <Number>P1</Number>
+      <Text>Ensure all fuses are seated properly and that the gap between fuse holders F1, F2, F15, and F18 is verified to be ≥ 1.7 mm using a feeler gauge.</Text>
+      <StopOnFail>true</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã đeo vòng tĩnh điện (ESD wrist strap) và nối đất
+Board đã qua 5DX / AOI / Flying probe
+Các cầu chì đã cắm chắc
+Khe hở giá cầu chì F1, F2, F15, F18 ≥ 1.7 mm (đo bằng thước lá)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>4–7</Section>
+      <SectionTitle>Pre-Requisites, Preparation and Test set-up</SectionTitle>
+      <Number>P2</Number>
+      <Text>Connect USB connector of the RS232 to USB converter cable, the MiniProg3 programmer and the Xilinx DLC10 Platform Cable USB II to the computer.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Cáp RS232-USB đã cắm vào máy tính
+MiniProg3 đã cắm vào máy tính
+Xilinx DLC10 (Platform Cable USB II) đã cắm vào máy tính</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>4–7</Section>
+      <SectionTitle>Pre-Requisites, Preparation and Test set-up</SectionTitle>
+      <Number>P3</Number>
+      <Text>With the output of the DC power supply in off condition set the voltage to +24 VDC and current to 5A.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="InstructionModule">
+          <Text>Chương trình tự TẮT output và đặt 24 V / 5 A cho nguồn OWON.</Text>
+          <Style>Note</Style>
+          <RequireAck>false</RequireAck>
+        </StepModule>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>SetLevels</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.1</Section>
+      <SectionTitle>PSoC Programming</SectionTitle>
+      <Number>1</Number>
+      <Text>Connect the Cypress MiniProg3 programmer to J23.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>MiniProg3 đã cắm vào J23</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.1</Section>
+      <SectionTitle>PSoC Programming</SectionTitle>
+      <Number>2</Number>
+      <Text>Verify that switches SW2 near J23 is set to the PRGM position.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SW2 (gần J23) ở vị trí PRGM</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.1</Section>
+      <SectionTitle>PSoC Programming</SectionTitle>
+      <Number>3</Number>
+      <Text>Connect a +24VDC power supply to J7.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Dây nguồn OWON (+24 V) đã cắm vào J7, đúng cực</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.1</Section>
+      <SectionTitle>PSoC Programming</SectionTitle>
+      <Number>4</Number>
+      <Text>Check the LEDs DS7, DS8 and DS9 turns ON.</Text>
+      <Note>TPI ghi kiểm tra LED trước bước bật nguồn (bước 5). Chương trình bật nguồn ngay ở bước này để kiểm tra được.</Note>
+      <StopOnFail>true</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS7=ON
+DS8=ON
+DS9=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.1</Section>
+      <SectionTitle>PSoC Programming</SectionTitle>
+      <Number>5</Number>
+      <Text>Turn ON +24VDC power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="InstructionModule">
+          <Text>Nguồn đã được bật ở bước 4.</Text>
+          <Style>Note</Style>
+          <RequireAck>false</RequireAck>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.1</Section>
+      <SectionTitle>PSoC Programming</SectionTitle>
+      <Number>6</Number>
+      <Text>Verify the state of the BLUE LED DS25 on the bottom side of the UUT is ON.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS25 (blue, bottom side)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.1</Section>
+      <SectionTitle>PSoC Programming</SectionTitle>
+      <Number>7</Number>
+      <Text>Download the latest version of 221-270005-003 hex file from MyLam.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã tải file hex 221-270005-003 bản mới nhất từ MyLam</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.1</Section>
+      <SectionTitle>PSoC Programming</SectionTitle>
+      <Number>8</Number>
+      <Text>Check the checksum of the hex file using checksumGUI SW (Lam PN: 826-A60626-001).</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="TextInputModule">
+          <Label>Checksum file hex</Label>
+          <Hint>Nhập checksum hiện trên checksumGUI (Figure 3 của TPI: 30f967). Nếu Lam phát hành file mới, admin sửa giá trị mong đợi.</Hint>
+          <Expected>30f967</Expected>
+          <IgnoreCase>true</IgnoreCase>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.1</Section>
+      <SectionTitle>PSoC Programming</SectionTitle>
+      <Number>9</Number>
+      <Text>Double click on the icon "PSoC Programmer 3.24.2".</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã mở PSoC Programmer</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.1</Section>
+      <SectionTitle>PSoC Programming</SectionTitle>
+      <Number>10</Number>
+      <Text>Verify MiniProg3 appears in the Window on the left of the Programmer interface.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ConfirmModule">
+          <Question>MiniProg3 có hiện trong cửa sổ bên trái?</Question>
+          <ExpectYes>true</ExpectYes>
+          <YesText>CÓ</YesText>
+          <NoText>KHÔNG</NoText>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.1</Section>
+      <SectionTitle>PSoC Programming</SectionTitle>
+      <Number>11</Number>
+      <Text>The PSoC Programmer software will indicate MiniProg3 is powered and connected properly in the lower right corner of the window.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ConfirmModule">
+          <Question>Góc dưới bên phải báo MiniProg3 Powered / Connected?</Question>
+          <ExpectYes>true</ExpectYes>
+          <YesText>CÓ</YesText>
+          <NoText>KHÔNG</NoText>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.1</Section>
+      <SectionTitle>PSoC Programming</SectionTitle>
+      <Number>12</Number>
+      <Text>Click on "File Load".</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã bấm File Load</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.1</Section>
+      <SectionTitle>PSoC Programming</SectionTitle>
+      <Number>13</Number>
+      <Text>Select the downloaded hex file and click Open.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã chọn đúng file hex vừa tải và bấm Open</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.1</Section>
+      <SectionTitle>PSoC Programming</SectionTitle>
+      <Number>14</Number>
+      <Text>Select the following Programming Parameters and Programmer Characteristics.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Thông số lập trình</Title>
+          <Items>Programming Mode: Reset
+Verification: ON
+AutoDetection: ON
+Protocol: SWD
+Voltage: 3.3 V
+Connector: 10p
+Clock Speed: 1.6 MHz</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.1</Section>
+      <SectionTitle>PSoC Programming</SectionTitle>
+      <Number>15</Number>
+      <Text>Single-click the Start Program button.</Text>
+      <StopOnFail>true</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ConfirmModule">
+          <Question>Lập trình xong, phần mềm báo thành công (PASS)?</Question>
+          <ExpectYes>true</ExpectYes>
+          <YesText>CÓ</YesText>
+          <NoText>KHÔNG</NoText>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.1</Section>
+      <SectionTitle>PSoC Programming</SectionTitle>
+      <Number>16</Number>
+      <Text>When the programming is complete, verify the state of the GREEN LED DS26 on the top side of the UUT is flashing.</Text>
+      <StopOnFail>true</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>BLINK,ON,OFF</Options>
+          <Items>DS26 (green, top side)=BLINK</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.1</Section>
+      <SectionTitle>PSoC Programming</SectionTitle>
+      <Number>17</Number>
+      <Text>Turn OFF +24VDC power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.2</Section>
+      <SectionTitle>FPGA Programming</SectionTitle>
+      <Number>18</Number>
+      <Text>Connect the Xilinx red-box programmer to J22.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Xilinx programmer đã cắm vào J22</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.2</Section>
+      <SectionTitle>FPGA Programming</SectionTitle>
+      <Number>19</Number>
+      <Text>Verify that switches SW1 near connector J22 is set to the PRGM position.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SW1 (gần J22) ở vị trí PRGM</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.2</Section>
+      <SectionTitle>FPGA Programming</SectionTitle>
+      <Number>20</Number>
+      <Text>Turn ON +24VDC power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.2</Section>
+      <SectionTitle>FPGA Programming</SectionTitle>
+      <Number>21</Number>
+      <Text>Open iMPACT.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã mở iMPACT</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.2</Section>
+      <SectionTitle>FPGA Programming</SectionTitle>
+      <Number>22</Number>
+      <Text>Click "No" and then click "Cancel" if the following windows popup.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã bấm No rồi Cancel (nếu có cửa sổ hiện ra)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.2</Section>
+      <SectionTitle>FPGA Programming</SectionTitle>
+      <Number>23</Number>
+      <Text>Double click "Boundary Scan".</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã mở Boundary Scan</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.2</Section>
+      <SectionTitle>FPGA Programming</SectionTitle>
+      <Number>24</Number>
+      <Text>Right click the blank area and select "Add Xilinx Device".</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã chọn Add Xilinx Device</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.2</Section>
+      <SectionTitle>FPGA Programming</SectionTitle>
+      <Number>25</Number>
+      <Text>Select the "*.bit" file to program.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã chọn đúng file .bit (855-258683-001)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.2</Section>
+      <SectionTitle>FPGA Programming</SectionTitle>
+      <Number>26</Number>
+      <Text>Right click the Xilinx part to program and select "Program Flash and Load FPGA."</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã chọn Program Flash and Load FPGA</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.2</Section>
+      <SectionTitle>FPGA Programming</SectionTitle>
+      <Number>27</Number>
+      <Text>Make sure "Verify" and "Design-Specific Erase Before Programming" are checked and click "OK".</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Verify đã tick
+Design-Specific Erase Before Programming đã tick
+Đã bấm OK và chờ lập trình xong</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.2</Section>
+      <SectionTitle>FPGA Programming</SectionTitle>
+      <Number>28</Number>
+      <Text>Verify DS25 is blinking once FPGA is programmed.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>BLINK,ON,OFF</Options>
+          <Items>DS25=BLINK</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.2</Section>
+      <SectionTitle>FPGA Programming</SectionTitle>
+      <Number>29</Number>
+      <Text>Verify DS24 is solid green once FPGA is programmed.</Text>
+      <StopOnFail>true</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,BLINK,OFF</Options>
+          <Items>DS24 (green)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.2</Section>
+      <SectionTitle>FPGA Programming</SectionTitle>
+      <Number>30</Number>
+      <Text>After programming, right click the Xilinx part again and select "Get Device Checksum".</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã chọn Get Device Checksum</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.2</Section>
+      <SectionTitle>FPGA Programming</SectionTitle>
+      <Number>31</Number>
+      <Text>"Checksum Succeeded" indicates the checksum calculation was successful. Verify the displayed checksum.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ConfirmModule">
+          <Question>iMPACT báo "Checksum Succeeded"?</Question>
+          <ExpectYes>true</ExpectYes>
+          <YesText>CÓ</YesText>
+          <NoText>KHÔNG</NoText>
+        </StepModule>
+        <StepModule xsi:type="TextInputModule">
+          <Label>Checksum FPGA hiển thị</Label>
+          <Hint>Ghi lại checksum để lưu log.</Hint>
+          <Expected />
+          <IgnoreCase>true</IgnoreCase>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.2</Section>
+      <SectionTitle>FPGA Programming</SectionTitle>
+      <Number>32</Number>
+      <Text>When the programming is complete, press any key to continue.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã bấm phím bất kỳ để tiếp tục</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.2</Section>
+      <SectionTitle>FPGA Programming</SectionTitle>
+      <Number>33</Number>
+      <Text>Power off the board and disconnect the programmer.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã tháo Xilinx programmer khỏi J22
+Đã tháo MiniProg3 khỏi J23</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>34</Number>
+      <Text>Connect P10, P12 &amp; P17 using adapter cable to J10, J12 &amp; J17, respectively.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>P10 → J10
+P12 → J12 (có cáp RS232: pin 48, 49, 50)
+P17 → J17</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>35</Number>
+      <Text>Close switch S24.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>S24 ON (đóng)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>36</Number>
+      <Text>Turn ON +24VDC power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>37–38</Number>
+      <Text>Serial port settings: COMx (serial cable connected to pins 48 and 49 of J12), 19200 N-8-1.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="InstructionModule">
+          <Text>Không cần mở Termite: chương trình tự gửi lệnh qua cổng COM UUT đã cài trong Cài đặt (19200 8N1). Nếu Termite đang mở thì tắt đi.</Text>
+          <Style>Note</Style>
+          <RequireAck>false</RequireAck>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>39–40</Number>
+      <Text>Type GET_BOARD_VERSION and press enter. The correct response is shown in Figure 16 (hardware version 7).</Text>
+      <Note>Không có phản hồi: kiểm tra cổng COM, cáp RS232 trên P12 (pin 48/49/50), S24 đã ON, SW1/SW2.</Note>
+      <StopOnFail>true</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="SerialCommandModule">
+          <Command>GET_BOARD_VERSION</Command>
+          <ExpectPattern>VERSION\s*[:=]?\s*7\b</ExpectPattern>
+          <ExpectText>VERSION = 7</ExpectText>
+          <EndMarker>_RDY</EndMarker>
+          <TimeoutMs>3000</TimeoutMs>
+          <SimulatedResponse>GET_BOARD_VERSION
+VERSION = 7
+GET_BOARD_VERSION_RDY
+</SimulatedResponse>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>41–42</Number>
+      <Text>Type RQ_VERSION and press enter. The correct response is shown in Figure 17 (Robot version 2.00).</Text>
+      <StopOnFail>true</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="SerialCommandModule">
+          <Command>RQ_VERSION</Command>
+          <ExpectPattern>VERSION\s*[:=]?\s*2\.00</ExpectPattern>
+          <ExpectText>Robot uC VERSION 2.00</ExpectText>
+          <EndMarker>_RDY</EndMarker>
+          <TimeoutMs>3000</TimeoutMs>
+          <SimulatedResponse>RQ_VERSION
+Robot uC VERSION 2.00
+RQ_VERSION_RDY
+</SimulatedResponse>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>43</Number>
+      <Text>Set the switches SW1 and SW2 to RUN position.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SW1 ở RUN
+SW2 ở RUN</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>44</Number>
+      <Text>Turn OFF switch S24.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>S24 OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>45</Number>
+      <Text>Turn OFF the +24VDC power and disconnect all cables from UUT.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã tháo tất cả cáp khỏi UUT</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>45A</Number>
+      <Text>Setup before step 46 (not in TPI – from hand-over document).</Text>
+      <Note>TPI bước 45 tháo hết cáp nhưng bước 46 lại dùng SA/SB trên plug: phải cắm lại 3 plug. Cả 3 plug cắm liên tục tới bước 148. KHÔNG rút P17 giữa chừng (+24V_TOOL chỉ cấp qua P17).</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Chuẩn bị</Title>
+          <Items>Cắm lại P10 → J10, P12 → J12, P17 → J17
+Mọi switch trên plug ở OFF, SB ở P3
+Hai dây chờ INTLK (P17) và VAC (P12) bọc kín, chưa kẹp
+SW1, SW2 ở RUN</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>46</Number>
+      <Text>Turn switch SA into the OFF position and turn switch SB to the P3 (24V) position on the fixture.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SA OFF
+SB ở P3 (24V)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>47</Number>
+      <Text>Turn ON the Power Supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>48</Number>
+      <Text>Check LED DS27 turns ON Yellow.</Text>
+      <Note>DS27 ở mục này là LED trên BOARD.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>OFF,YELLOW,GREEN</Options>
+          <Items>DS27 (board)=YELLOW</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>49</Number>
+      <Text>Check the continuity between Pin# 21 and Pin# 25 of J12 connector, it should be OPEN.</Text>
+      <Note>Đo ở 2 chân của switch SA trên P12 (chân 1 = J12 pin 21, chân 2 = J12 pin 25). Thang đo thông mạch.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>OPEN,SHORT</Options>
+          <Items>J12 pin 21 – pin 25=OPEN</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>50</Number>
+      <Text>Turn switch SB to the P1 (0V) position and turn ON switch SA.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SB ở P1 (0V)
+SA ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>51</Number>
+      <Text>Check LED DS27 turns ON Green.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>OFF,YELLOW,GREEN</Options>
+          <Items>DS27 (board)=GREEN</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>52</Number>
+      <Text>Check the continuity between Pin# 21 and Pin# 25 of J12 connector, it should be SHORT.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>OPEN,SHORT</Options>
+          <Items>J12 pin 21 – pin 25=SHORT</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>53</Number>
+      <Text>Turn switch SB back to the P3 (24V) position and turn OFF switch SA.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SB ở P3 (24V)
+SA OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>54</Number>
+      <Text>Switch S19 – S22 are in the ON position and DS3, DS4, DS9, DS10 are ON.</Text>
+      <Note>S19–S22 trên P17. DS3–DS14 là LED trên P12.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>S19, S20, S21, S22 ON</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS3 (P12)=ON
+DS4 (P12)=ON
+DS9 (P12)=ON
+DS10 (P12)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>55</Number>
+      <Text>Turn switch S23 ON and DS5 – DS8 and DS11 – DS14 are on.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>S23 ON</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS5 (P12)=ON
+DS6 (P12)=ON
+DS7 (P12)=ON
+DS8 (P12)=ON
+DS11 (P12)=ON
+DS12 (P12)=ON
+DS13 (P12)=ON
+DS14 (P12)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>56</Number>
+      <Text>Turn switch SA into the ON position.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SA ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>57</Number>
+      <Text>Check LED DS3 - DS12 turns OFF.</Text>
+      <Note>TPI chỉ ghi DS3–DS12; theo mạch DS13, DS14 cũng tắt.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS3 (P12)=OFF
+DS4 (P12)=OFF
+DS5 (P12)=OFF
+DS6 (P12)=OFF
+DS7 (P12)=OFF
+DS8 (P12)=OFF
+DS9 (P12)=OFF
+DS10 (P12)=OFF
+DS11 (P12)=OFF
+DS12 (P12)=OFF
+DS13 (P12)=OFF
+DS14 (P12)=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>58</Number>
+      <Text>Turn OFF switch SA and the Power Supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SA OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>59</Number>
+      <Text>Turn ON switch SE.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SE ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>60</Number>
+      <Text>Short Pin# 16, 18 to Pin# 15 of J13 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã nối J13 pin 16 và pin 18 với pin 15</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>61</Number>
+      <Text>Turn ON the power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>62</Number>
+      <Text>Check LED DS17 to DS 28 turns ON.</Text>
+      <Note>DS17–DS28 ở mục này là LED trên P17.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS17 (P17)=ON
+DS18 (P17)=ON
+DS19 (P17)=ON
+DS20 (P17)=ON
+DS21 (P17)=ON
+DS22 (P17)=ON
+DS23 (P17)=ON
+DS24 (P17)=ON
+DS25 (P17)=ON
+DS26 (P17)=ON
+DS27 (P17)=ON
+DS28 (P17)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>63</Number>
+      <Text>Turn ON switch SA.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SA ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>64</Number>
+      <Text>Check LED DS17 to DS 28 turns OFF.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS17 (P17)=OFF
+DS18 (P17)=OFF
+DS19 (P17)=OFF
+DS20 (P17)=OFF
+DS21 (P17)=OFF
+DS22 (P17)=OFF
+DS23 (P17)=OFF
+DS24 (P17)=OFF
+DS25 (P17)=OFF
+DS26 (P17)=OFF
+DS27 (P17)=OFF
+DS28 (P17)=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>65</Number>
+      <Text>Turn OFF the power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>66</Number>
+      <Text>Remove the short from Pin# 16, 18 and Pin# 15 of J13 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã tháo dây nối J13 pin 16, 18 – pin 15</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>67</Number>
+      <Text>Turn OFF switch SE and SA.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SE OFF
+SA OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>68</Number>
+      <Text>Turn ON the Power Supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="InstructionModule">
+          <Text>TRƯỚC KHI TEST FPGA (U32 đã từng nổ ở mục 9.4): không có jumper nào trên J13, J14, J16; không kẹp dây chờ nào; que đo không chạm board.</Text>
+          <Style>Warning</Style>
+          <RequireAck>true</RequireAck>
+        </StepModule>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Kiểm tra trước 9.4</Title>
+          <Items>Không có jumper trên J13, J14, J16
+Dây chờ INTLK và VAC bọc kín, không kẹp
+S1–S23 trên P17 đều OFF
+SA OFF, SB ở P3</Items>
+        </StepModule>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>69–74</Number>
+      <Text>Follow the table for the switch combination to test the FPGA. The latch switch AL needs to be toggled for the address bus to be latched in the FPGA. A0 - A5 is the address selection switch. Output can be visualized on OUT1 and OUT2. Change switch SB position to P3 for 24V and to P1 for GND.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="InstructionModule">
+          <Text>Switch địa chỉ A0–A5 trên P10: ON = bit 0, OFF = bit 1.
+Chốt địa chỉ: gạt AL  OFF → ON → OFF.
+OUT1, OUT2 là 2 LED trên P10.  SA trên P12.  SB và S1–S23 trên P17.
+SW-Dn trong TPI = switch Sn trên P17 (J17 pin n) – đang chờ khách xác nhận.
+Mỗi test case là 1 bước: đặt địa chỉ, chốt AL, rồi làm từng dòng và chọn trạng thái OUT1/OUT2 thấy được.</Text>
+          <Style>Note</Style>
+          <RequireAck>false</RequireAck>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 1</Number>
+      <Text>FPGA logic test case 1: address 1, data switch SW-D1.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 1</Title>
+          <Items>P10: A5 ON   A4 ON   A3 ON   A2 ON   A1 ON   A0 OFF
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D1 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D1 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D1 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D1 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 2</Number>
+      <Text>FPGA logic test case 2: address 2, data switch SW-D2.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 2</Title>
+          <Items>P10: A5 ON   A4 ON   A3 ON   A2 ON   A1 OFF   A0 ON
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D2 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D2 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D2 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D2 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 3</Number>
+      <Text>FPGA logic test case 3: address 3, data switch SW-D3.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 3</Title>
+          <Items>P10: A5 ON   A4 ON   A3 ON   A2 ON   A1 OFF   A0 OFF
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D3 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D3 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D3 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D3 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 4</Number>
+      <Text>FPGA logic test case 4: address 4, data switch SW-D4.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 4</Title>
+          <Items>P10: A5 ON   A4 ON   A3 ON   A2 OFF   A1 ON   A0 ON
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D4 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D4 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D4 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D4 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 5</Number>
+      <Text>FPGA logic test case 5: address 5, data switch SW-D5.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 5</Title>
+          <Items>P10: A5 ON   A4 ON   A3 ON   A2 OFF   A1 ON   A0 OFF
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D5 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D5 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D5 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D5 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 6</Number>
+      <Text>FPGA logic test case 6: address 6, data switch SW-D6.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 6</Title>
+          <Items>P10: A5 ON   A4 ON   A3 ON   A2 OFF   A1 OFF   A0 ON
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D6 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D6 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D6 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D6 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 7</Number>
+      <Text>FPGA logic test case 7: address 7, data switch SW-D7.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 7</Title>
+          <Items>P10: A5 ON   A4 ON   A3 ON   A2 OFF   A1 OFF   A0 OFF
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D7 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D7 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D7 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D7 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 8</Number>
+      <Text>FPGA logic test case 8: address 8, data switch SW-D8.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 8</Title>
+          <Items>P10: A5 ON   A4 ON   A3 OFF   A2 ON   A1 ON   A0 ON
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D8 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D8 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D8 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D8 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 9</Number>
+      <Text>FPGA logic test case 9: address 9, data switch SW-D9.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 9</Title>
+          <Items>P10: A5 ON   A4 ON   A3 OFF   A2 ON   A1 ON   A0 OFF
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D9 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D9 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D9 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D9 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 10</Number>
+      <Text>FPGA logic test case 10: address 10, data switch SW-D10.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 10</Title>
+          <Items>P10: A5 ON   A4 ON   A3 OFF   A2 ON   A1 OFF   A0 ON
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D10 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D10 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D10 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D10 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 11</Number>
+      <Text>FPGA logic test case 11: address 11, data switch SW-D11.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 11</Title>
+          <Items>P10: A5 ON   A4 ON   A3 OFF   A2 ON   A1 OFF   A0 OFF
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D11 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D11 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D11 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D11 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 12</Number>
+      <Text>FPGA logic test case 12: address 12, data switch SW-D12.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 12</Title>
+          <Items>P10: A5 ON   A4 ON   A3 OFF   A2 OFF   A1 ON   A0 ON
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D12 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D12 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D12 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D12 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 13</Number>
+      <Text>FPGA logic test case 13: address 13, data switch SW-D13.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 13</Title>
+          <Items>P10: A5 ON   A4 ON   A3 OFF   A2 OFF   A1 ON   A0 OFF
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D13 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D13 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D13 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D13 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 14</Number>
+      <Text>FPGA logic test case 14: address 14, data switch SW-D14.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 14</Title>
+          <Items>P10: A5 ON   A4 ON   A3 OFF   A2 OFF   A1 OFF   A0 ON
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D14 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D14 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D14 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D14 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 15</Number>
+      <Text>FPGA logic test case 15: address 15, data switch SW-D15.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 15</Title>
+          <Items>P10: A5 ON   A4 ON   A3 OFF   A2 OFF   A1 OFF   A0 OFF
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D15 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D15 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D15 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D15 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 16</Number>
+      <Text>FPGA logic test case 16: address 16, data switch SW-D16.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 16</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 ON   A2 ON   A1 ON   A0 ON
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D16 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D16 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D16 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D16 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 17</Number>
+      <Text>FPGA logic test case 17: address 17, data switch SW-D17.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 17</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 ON   A2 ON   A1 ON   A0 OFF
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D17 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D17 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D17 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D17 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 18</Number>
+      <Text>FPGA logic test case 18: address 18, data switch SW-D18.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 18</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 ON   A2 ON   A1 OFF   A0 ON
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D18 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D18 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D18 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D18 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 19</Number>
+      <Text>FPGA logic test case 19: address 19, data switch SW-D19.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 19</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 ON   A2 ON   A1 OFF   A0 OFF
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D19 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D19 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D19 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D19 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 20</Number>
+      <Text>FPGA logic test case 20: address 20, data switch SW-D20.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 20</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 ON   A2 OFF   A1 ON   A0 ON
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D20 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D20 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D20 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D20 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 21</Number>
+      <Text>FPGA logic test case 21: address 21, data switch SW-D21.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 21</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 ON   A2 OFF   A1 ON   A0 OFF
+Gạt AL: OFF → ON → OFF
+Các SW-D khác (S1–S23 trên P17) ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D21 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D21 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D21 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D21 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 22</Number>
+      <Text>FPGA logic test case 22: address 24, data switches SW-D2 &amp; SW-D3.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 24</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 OFF   A2 ON   A1 ON   A0 ON
+Gạt AL: OFF → ON → OFF
+SA OFF, SB ở P3
+Các SW-D khác ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D2 OFF &amp; SW-D3 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D2 ON &amp; SW-D3 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D2 ON &amp; SW-D3 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D2 OFF &amp; SW-D3 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D2 OFF &amp; SW-D3 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 23</Number>
+      <Text>FPGA logic test case 23: address 25, data switches SW-D5 &amp; SW-D6.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 25</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 OFF   A2 ON   A1 ON   A0 OFF
+Gạt AL: OFF → ON → OFF
+SA OFF, SB ở P3
+Các SW-D khác ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D5 OFF &amp; SW-D6 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D5 ON &amp; SW-D6 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D5 ON &amp; SW-D6 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D5 OFF &amp; SW-D6 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D5 OFF &amp; SW-D6 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 24</Number>
+      <Text>FPGA logic test case 24: address 26, data switches SW-D9 &amp; SW-D10.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 26</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 OFF   A2 ON   A1 OFF   A0 ON
+Gạt AL: OFF → ON → OFF
+SA OFF, SB ở P3
+Các SW-D khác ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D9 OFF &amp; SW-D10 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D9 ON &amp; SW-D10 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D9 ON &amp; SW-D10 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D9 OFF &amp; SW-D10 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D9 OFF &amp; SW-D10 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 25</Number>
+      <Text>FPGA logic test case 25: address 27, data switches SW-D11 &amp; SW-D12.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 27</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 OFF   A2 ON   A1 OFF   A0 OFF
+Gạt AL: OFF → ON → OFF
+SA OFF, SB ở P3
+Các SW-D khác ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D11 OFF &amp; SW-D12 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D11 ON &amp; SW-D12 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D11 ON &amp; SW-D12 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D11 OFF &amp; SW-D12 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D11 OFF &amp; SW-D12 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 26</Number>
+      <Text>FPGA logic test case 26: address 28, data switches SW-D1 &amp; SW-D2.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 28</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 OFF   A2 OFF   A1 ON   A0 ON
+Gạt AL: OFF → ON → OFF
+SA OFF, SB ở P3
+Các SW-D khác ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D1 OFF &amp; SW-D2 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D1 ON &amp; SW-D2 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D1 ON &amp; SW-D2 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D1 OFF &amp; SW-D2 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D1 OFF &amp; SW-D2 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 27</Number>
+      <Text>FPGA logic test case 27: address 29, data switches SW-D3 &amp; SW-D4.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 29</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 OFF   A2 OFF   A1 ON   A0 OFF
+Gạt AL: OFF → ON → OFF
+SA OFF, SB ở P3
+Các SW-D khác ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D3 OFF &amp; SW-D4 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D3 ON &amp; SW-D4 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D3 ON &amp; SW-D4 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D3 OFF &amp; SW-D4 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D3 OFF &amp; SW-D4 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 28</Number>
+      <Text>FPGA logic test case 28: address 30, data switches SW-D7 &amp; SW-D8.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 30</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 OFF   A2 OFF   A1 OFF   A0 ON
+Gạt AL: OFF → ON → OFF
+SA OFF, SB ở P3
+Các SW-D khác ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D7 OFF &amp; SW-D8 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D7 ON &amp; SW-D8 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D7 ON &amp; SW-D8 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D7 OFF &amp; SW-D8 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D7 OFF &amp; SW-D8 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 29</Number>
+      <Text>FPGA logic test case 29: address 31, data switches SW-D10 &amp; SW-D11.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 31</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 OFF   A2 OFF   A1 OFF   A0 OFF
+Gạt AL: OFF → ON → OFF
+SA OFF, SB ở P3
+Các SW-D khác ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D10 OFF &amp; SW-D11 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D10 ON &amp; SW-D11 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D10 ON &amp; SW-D11 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D10 OFF &amp; SW-D11 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D10 OFF &amp; SW-D11 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 30</Number>
+      <Text>FPGA logic test case 30: address 32, data switches SW-D13 &amp; SW-D14.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 32</Title>
+          <Items>P10: A5 OFF   A4 ON   A3 ON   A2 ON   A1 ON   A0 ON
+Gạt AL: OFF → ON → OFF
+SA OFF, SB ở P3
+Các SW-D khác ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D13 OFF &amp; SW-D14 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D13 ON &amp; SW-D14 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D13 ON &amp; SW-D14 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D13 OFF &amp; SW-D14 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D13 OFF &amp; SW-D14 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 31</Number>
+      <Text>FPGA logic test case 31: address 33, data switches SW-D15 &amp; SW-D16.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 33</Title>
+          <Items>P10: A5 OFF   A4 ON   A3 ON   A2 ON   A1 ON   A0 OFF
+Gạt AL: OFF → ON → OFF
+SA OFF, SB ở P3
+Các SW-D khác ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D15 OFF &amp; SW-D16 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D15 ON &amp; SW-D16 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D15 ON &amp; SW-D16 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D15 OFF &amp; SW-D16 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D15 OFF &amp; SW-D16 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 32</Number>
+      <Text>FPGA logic test case 32: address 34, data switches SW-D17 &amp; SW-D18.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 34</Title>
+          <Items>P10: A5 OFF   A4 ON   A3 ON   A2 ON   A1 OFF   A0 ON
+Gạt AL: OFF → ON → OFF
+SA OFF, SB ở P3
+Các SW-D khác ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D17 OFF &amp; SW-D18 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D17 ON &amp; SW-D18 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D17 ON &amp; SW-D18 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D17 OFF &amp; SW-D18 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D17 OFF &amp; SW-D18 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 33</Number>
+      <Text>FPGA logic test case 33: address 35, data switches SW-D19 &amp; SW-D20.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 35</Title>
+          <Items>P10: A5 OFF   A4 ON   A3 ON   A2 ON   A1 OFF   A0 OFF
+Gạt AL: OFF → ON → OFF
+SA OFF, SB ở P3
+Các SW-D khác ở OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D19 OFF &amp; SW-D20 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D19 ON &amp; SW-D20 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D19 ON &amp; SW-D20 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D19 OFF &amp; SW-D20 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D19 OFF &amp; SW-D20 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>75 · mapper 1</Number>
+      <Text>Mapper test case 1: address 22, SW MAPPER B.</Text>
+      <Note>Phiếu kết quả TPI ghi địa chỉ 22 = MAPPER A, 23 = MAPPER B (ngược với bảng bước 75). Làm theo bảng bước 75 và ghi lại switch thực sự làm OUT đổi.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 22</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 ON   A2 OFF   A1 OFF   A0 ON
+Gạt AL: OFF → ON → OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>MAPPER_B ON &gt;&gt; OUT1=OFF, OUT2=OFF
+MAPPER_B OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>MAPPER_A,MAPPER_B,KHÔNG ĐỔI</Options>
+          <Items>Switch thực sự làm OUT đổi=</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>75 · mapper 2</Number>
+      <Text>Mapper test case 2: address 23, SW MAPPER A.</Text>
+      <Note>Phiếu kết quả TPI ghi địa chỉ 22 = MAPPER A, 23 = MAPPER B (ngược với bảng bước 75). Làm theo bảng bước 75 và ghi lại switch thực sự làm OUT đổi.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Đặt địa chỉ 23</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 ON   A2 OFF   A1 OFF   A0 OFF
+Gạt AL: OFF → ON → OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 trên P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>MAPPER_A ON &gt;&gt; OUT1=OFF, OUT2=OFF
+MAPPER_A OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>MAPPER_A,MAPPER_B,KHÔNG ĐỔI</Options>
+          <Items>Switch thực sự làm OUT đổi=</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>76</Number>
+      <Text>After validation of the FPGA logic, bring back switch position A0 to A5, SA to OFF position and SB to P3 position then power cycle the UUT.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>A0–A5 về vị trí ban đầu (ON)
+MAPPER_A, MAPPER_B, AL OFF
+S1–S23 OFF
+SA OFF, SB ở P3</Items>
+        </StepModule>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>PowerCycle</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>77</Number>
+      <Text>Check the voltage at Pin# 5 with ref to Pin# 14 of J13 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J13 pin 5 so với pin 14</Label>
+          <Hint>Đồng hồ ở thang DC V (KHÔNG để thang đo dòng). Đặt que cẩn thận: chạm nhầm chân +24V (J13 pin 1) có thể làm nổ U32. P10 phải đang cắm.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>78</Number>
+      <Text>Check the voltage at Pin# 6 with ref to Pin# 14 of J13 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J13 pin 6 so với pin 14</Label>
+          <Hint>Đồng hồ ở thang DC V (KHÔNG để thang đo dòng). Đặt que cẩn thận: chạm nhầm chân +24V (J13 pin 1) có thể làm nổ U32. P10 phải đang cắm.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>79</Number>
+      <Text>Check the voltage at Pin# 11 with ref to Pin# 14 of J13 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J13 pin 11 so với pin 14</Label>
+          <Hint>Đồng hồ ở thang DC V (KHÔNG để thang đo dòng). Đặt que cẩn thận: chạm nhầm chân +24V (J13 pin 1) có thể làm nổ U32. P10 phải đang cắm.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>80</Number>
+      <Text>Check the voltage at Pin# 12 with ref to Pin# 14 of J13 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J13 pin 12 so với pin 14</Label>
+          <Hint>Đồng hồ ở thang DC V (KHÔNG để thang đo dòng). Đặt que cẩn thận: chạm nhầm chân +24V (J13 pin 1) có thể làm nổ U32. P10 phải đang cắm.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>81</Number>
+      <Text>Check the voltage at Pin# 5 with ref to Pin# 14 of J14 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J14 pin 5 so với pin 14</Label>
+          <Hint>Đồng hồ ở thang DC V (KHÔNG để thang đo dòng). Đặt que cẩn thận: chạm nhầm chân +24V (J13 pin 1) có thể làm nổ U32. P10 phải đang cắm.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>82</Number>
+      <Text>Check the voltage at Pin# 6 with ref to Pin# 14 of J14 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J14 pin 6 so với pin 14</Label>
+          <Hint>Đồng hồ ở thang DC V (KHÔNG để thang đo dòng). Đặt que cẩn thận: chạm nhầm chân +24V (J13 pin 1) có thể làm nổ U32. P10 phải đang cắm.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>83</Number>
+      <Text>Check the voltage at Pin# 11 with ref to Pin# 14 of J14 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J14 pin 11 so với pin 14</Label>
+          <Hint>Đồng hồ ở thang DC V (KHÔNG để thang đo dòng). Đặt que cẩn thận: chạm nhầm chân +24V (J13 pin 1) có thể làm nổ U32. P10 phải đang cắm.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>84</Number>
+      <Text>Check the voltage at Pin# 12 with ref to Pin# 14 of J14 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J14 pin 12 so với pin 14</Label>
+          <Hint>Đồng hồ ở thang DC V (KHÔNG để thang đo dòng). Đặt que cẩn thận: chạm nhầm chân +24V (J13 pin 1) có thể làm nổ U32. P10 phải đang cắm.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>85</Number>
+      <Text>Check the voltage at Pin# 5 with ref to Pin# 8 of J16 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J16 pin 5 so với pin 8</Label>
+          <Hint>Đồng hồ ở thang DC V (KHÔNG để thang đo dòng). Đặt que cẩn thận: chạm nhầm chân +24V (J13 pin 1) có thể làm nổ U32. P10 phải đang cắm.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>86</Number>
+      <Text>Check the voltage at Pin# 6 with ref to Pin# 8 of J16 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J16 pin 6 so với pin 8</Label>
+          <Hint>Đồng hồ ở thang DC V (KHÔNG để thang đo dòng). Đặt que cẩn thận: chạm nhầm chân +24V (J13 pin 1) có thể làm nổ U32. P10 phải đang cắm.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>87</Number>
+      <Text>Short Pin# 24 to Pin# 25 of J17 connector.</Text>
+      <Note>Plug P17 đang cắm: dùng DÂY CHỜ INTLK (hàn ở P17 pin 24), kẹp vào SB chân 3 (+24V).</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã kẹp dây chờ INTLK vào SB chân 3</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>88</Number>
+      <Text>Turn ON the Power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>89</Number>
+      <Text>Measure the resistance between Pin#1 of J1 connector and Pin# 1 of J3 connector, it should be zero ohms.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J1 pin 1 – J3 pin 1</Label>
+          <Hint />
+          <Unit>Ω</Unit>
+          <Min>0</Min>
+          <Max>1</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>90</Number>
+      <Text>Measure the resistance between Pin# 2 of J1 connector and Pin# 2 of J3 connector, it should be zero ohms.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J1 pin 2 – J3 pin 2</Label>
+          <Hint />
+          <Unit>Ω</Unit>
+          <Min>0</Min>
+          <Max>1</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>91</Number>
+      <Text>Check LEDs DS1 turn ON.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS1 (board)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>92</Number>
+      <Text>Remove the short between Pin# 24 and Pin# 25 of J17 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã tháo kẹp dây chờ INTLK (bọc đầu dây lại)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>93</Number>
+      <Text>Measure the resistance between Pin#1 of J1 connector and Pin# 1 of J3 connector, it should be OPEN.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>OPEN,SHORT</Options>
+          <Items>J1 pin 1 – J3 pin 1=OPEN</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>94</Number>
+      <Text>Measure the resistance between Pin# 2 of J1 connector and Pin# 2 of J3 connector, it should be OPEN.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>OPEN,SHORT</Options>
+          <Items>J1 pin 2 – J3 pin 2=OPEN</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>95</Number>
+      <Text>Check LEDs DS1 turns OFF.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS1 (board)=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>96</Number>
+      <Text>Short Pin# 24 to Pin# 25 of J17 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã kẹp lại dây chờ INTLK vào SB chân 3 (giữ kẹp tới hết mục 9.6)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>97</Number>
+      <Text>Measure the resistance between Pin# 5 of J3 connector and Pin# 1 of J21 connector it should be 100K Ohms.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J3 pin 5 – J21 pin 1</Label>
+          <Hint>Nhập theo kΩ (ví dụ 99.8).</Hint>
+          <Unit>kΩ</Unit>
+          <Min>95</Min>
+          <Max>105</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>98</Number>
+      <Text>Turn OFF the power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>99</Number>
+      <Text>Measure the resistance between Pin# 5 of J3 connector and Pin# 1 of J21 connector it should be OPEN.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>OPEN,SHORT</Options>
+          <Items>J3 pin 5 – J21 pin 1=OPEN</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>100</Number>
+      <Text>Turn ON the power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>101</Number>
+      <Text>Check LED DS5, DS6, DS28 and DS29 are in OFF condition.</Text>
+      <Note>DS5, DS6, DS28, DS29 ở mục này là LED trên BOARD.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS5 (board)=OFF
+DS6 (board)=OFF
+DS28 (board)=OFF
+DS29 (board)=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>102</Number>
+      <Text>Short Pin# 23 to Pin# 22 of J13 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã nối J13 pin 23 – pin 22</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>103</Number>
+      <Text>Check LED DS5, DS6 turns ON.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS5 (board)=ON
+DS6 (board)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>104</Number>
+      <Text>Short Pin# 25 to Pin# 24 of J13 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã nối J13 pin 25 – pin 24</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>105</Number>
+      <Text>Check LED DS28, DS29 turns ON.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS28 (board)=ON
+DS29 (board)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>106</Number>
+      <Text>Measure the resistance between Pin# 5 of J4 connector and Pin# 1 of J6 connector it should be Zero ohms.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J4 pin 5 – J6 pin 1</Label>
+          <Hint />
+          <Unit>Ω</Unit>
+          <Min>0</Min>
+          <Max>1</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>107</Number>
+      <Text>Turn OFF the power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>108</Number>
+      <Text>Measure the resistance between Pin# 5 of J4 connector and Pin# 1 of J6 connector it should be OPEN.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>OPEN,SHORT</Options>
+          <Items>J4 pin 5 – J6 pin 1=OPEN</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>109</Number>
+      <Text>Connect Pin# 24 to Pin# 25 of J17 for energizing K8 relay.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Dây chờ INTLK vẫn đang kẹp vào SB chân 3</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>110</Number>
+      <Text>Turn ON the Power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>111</Number>
+      <Text>Check the LED DS13 glows.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS13 (board)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>112</Number>
+      <Text>Measure the resistance between Pin# 2 and Pin# 26 of J10 connector it should be Zero ohms.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J10 pin 2 – pin 26</Label>
+          <Hint>Đo ở cup pin 2 của P10 (P10 đang cắm).</Hint>
+          <Unit>Ω</Unit>
+          <Min>0</Min>
+          <Max>1</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>113</Number>
+      <Text>Connect Pin# 16 of J14 to Pin# 17 (GND) of J14 for energizing K9 relay.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã nối J14 pin 16 – pin 17 (GND)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>114</Number>
+      <Text>Check LED DS14 glows.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS14 (board)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>115</Number>
+      <Text>Check the voltage at Pin# 1 of J15 connector with respect to GND it should be 24V.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J15 pin 1 so với GND</Label>
+          <Hint />
+          <Unit>V</Unit>
+          <Min>23</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>116</Number>
+      <Text>Disconnect Pin# 16 of J14 from Pin# 17 (GND) of J14.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã tháo dây J14 pin 16 – pin 17</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>117</Number>
+      <Text>Check the voltage at Pin# 1 of J15 connector with respect to GND it should be 0V.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J15 pin 1 so với GND</Label>
+          <Hint />
+          <Unit>V</Unit>
+          <Min>0</Min>
+          <Max>1</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>118</Number>
+      <Text>Connect Pin# 12, 36 to Pin# 25 of J12 connector energizing K10 and K11 relay.</Text>
+      <Note>Plug P12 đang cắm: dùng DÂY CHỜ VAC (hàn ở P12 pin 12 + 36), kẹp vào SA chân 2 (GND).</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã kẹp dây chờ VAC vào SA chân 2</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>119</Number>
+      <Text>Check LED DS15, DS16 turns ON.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS15 (board)=ON
+DS16 (board)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>120</Number>
+      <Text>Measure the Voltage at Pin# 8 of J20 with respect to GND, it should be around 24V.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J20 pin 8 so với GND</Label>
+          <Hint />
+          <Unit>V</Unit>
+          <Min>23</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>121</Number>
+      <Text>Measure the Voltage at Pin# 5 of J20 with respect to GND, it should be around 24V.</Text>
+      <Note>Phiếu kết quả TPI ghi "Pin# 4, 5 of J20".</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J20 pin 5 so với GND</Label>
+          <Hint />
+          <Unit>V</Unit>
+          <Min>23</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>122</Number>
+      <Text>Disconnect Pin# 12, 36 from Pin# 25 of J12 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã tháo kẹp dây chờ VAC (bọc đầu dây lại)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>123</Number>
+      <Text>Measure the Voltage at Pin# 8 of J20 with respect to GND, it should be around 0V.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J20 pin 8 so với GND</Label>
+          <Hint />
+          <Unit>V</Unit>
+          <Min>0</Min>
+          <Max>1</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>124</Number>
+      <Text>Measure the Voltage at Pin# 5 of J20 with respect to GND, it should be around 0V.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J20 pin 5 so với GND</Label>
+          <Hint />
+          <Unit>V</Unit>
+          <Min>0</Min>
+          <Max>1</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>125</Number>
+      <Text>Turn OFF the power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>126</Number>
+      <Text>Connect Pin# 9 and 4 to Pin# 6 of J19 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã nối J19 pin 9 và pin 4 với pin 6</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>127</Number>
+      <Text>Connect the resistor and LED to Pin# 1 of J13 connector and Pin# 3 of J13 connector as shown in figure.</Text>
+      <Note>Bộ R 4.7 kΩ nối tiếp LED rời (không dùng plug). Anode LED về phía J13 pin 1.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã nối R + LED giữa J13 pin 1 và J13 pin 3</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>128</Number>
+      <Text>Turn ON the power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>129</Number>
+      <Text>Check the LED glows.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>LED rời=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>130</Number>
+      <Text>Connect resistor and LED to Pin# 1 of J13 connector and to Pin# 4 of J13 connector as shown in figure.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã chuyển R + LED sang J13 pin 1 và J13 pin 4</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>131</Number>
+      <Text>Check the Led glows.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>LED rời=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>132</Number>
+      <Text>Turn OFF the power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>133</Number>
+      <Text>Connect Pin# 20 to Pin# 21 of J13 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã nối J13 pin 20 – pin 21</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>134</Number>
+      <Text>Connect the resistor and LED to Pin# 10 of J19 connector and Pin# 1 of J20 connector, check the LED glows.</Text>
+      <Note>Bộ R 4.7 kΩ nối tiếp LED rời (không dùng plug). Anode LED về phía J20 pin 1. TPI không ghi bật nguồn ở bước này: chương trình bật nguồn sau khi nối LED.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã nối R + LED giữa J19 pin 10 và J20 pin 1</Items>
+        </StepModule>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>LED rời=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>135</Number>
+      <Text>Disconnect the resistor LED combination from the UUT connectors.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã tháo bộ R + LED
+Đã tháo dây nối J19 (pin 9, 4 – 6) và J13 (pin 20 – 21)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>136</Number>
+      <Text>Connect Fan test assembly 853-234842-003 to J9 and J29 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã cắm bộ quạt test 853-234842-003 vào J9 và J29</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>137</Number>
+      <Text>Verify fans are spinning.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>SPINNING,STOPPED</Options>
+          <Items>FAN1=SPINNING
+FAN2=SPINNING</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>138</Number>
+      <Text>Close switch S24.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>S24 ON (đóng)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>139–142</Number>
+      <Text>Type GET_FAN_RPM and press enter. Fan 1 and Fan 2 speed should be nonzero.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="SerialCommandModule">
+          <Command>GET_FAN_RPM</Command>
+          <ExpectPattern>Fan\s*1\s*[:=]?\s*[1-9]\d*[\s\S]*?Fan\s*2\s*[:=]?\s*[1-9]\d*</ExpectPattern>
+          <ExpectText>Fan 1 &gt; 0 và Fan 2 &gt; 0</ExpectText>
+          <EndMarker>_RDY</EndMarker>
+          <TimeoutMs>3000</TimeoutMs>
+          <SimulatedResponse>GET_FAN_RPM
+Fan1 2460 Fan2 2410
+GET_FAN_RPM_RDY
+</SimulatedResponse>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>143</Number>
+      <Text>Remove Fan test assembly 853-234842-003 from J9 and J29 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã tháo bộ quạt test khỏi J9 và J29</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>144–145</Number>
+      <Text>Type GET_FAN_RPM and press enter. Fan 1 and Fan 2 speed should be zero.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="SerialCommandModule">
+          <Command>GET_FAN_RPM</Command>
+          <ExpectPattern>Fan\s*1\s*[:=]?\s*0\b[\s\S]*?Fan\s*2\s*[:=]?\s*0\b</ExpectPattern>
+          <ExpectText>Fan 1 = 0 và Fan 2 = 0</ExpectText>
+          <EndMarker>_RDY</EndMarker>
+          <TimeoutMs>3000</TimeoutMs>
+          <SimulatedResponse>GET_FAN_RPM
+Fan1 0 Fan2 0
+GET_FAN_RPM_RDY
+</SimulatedResponse>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>146</Number>
+      <Text>Note down the readings and observations in the results column.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="InstructionModule">
+          <Text>Kết quả đã được chương trình ghi tự động vào log.</Text>
+          <Style>Note</Style>
+          <RequireAck>false</RequireAck>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>147</Number>
+      <Text>Turn off the DC power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>148</Number>
+      <Text>Remove all the connections from UUT.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã tháo P10, P12, P17
+Đã tháo dây nguồn J7 và cáp RS232
+S24 OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.9</Section>
+      <SectionTitle>Test 4 - High-voltage Cycle Testing Procedure</SectionTitle>
+      <Number>149</Number>
+      <Text>Assure that the power transformer switch is in the OFF position.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="InstructionModule">
+          <Text>ĐIỆN ÁP CAO. Chỉ người được đào tạo mới làm mục này. Không chạm board khi biến áp đang bật.</Text>
+          <Style>Warning</Style>
+          <RequireAck>true</RequireAck>
+        </StepModule>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Công tắc biến áp ở OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.9</Section>
+      <SectionTitle>Test 4 - High-voltage Cycle Testing Procedure</SectionTitle>
+      <Number>150</Number>
+      <Text>Attach the interlock plug to J17.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã cắm interlock plug vào J17</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.9</Section>
+      <SectionTitle>Test 4 - High-voltage Cycle Testing Procedure</SectionTitle>
+      <Number>151</Number>
+      <Text>Place the UUT on the high-voltage test fixture, being careful to avoid contacting the back of the board with the standoffs.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã đặt UUT lên fixture cao áp, đúng vị trí standoff</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.9</Section>
+      <SectionTitle>Test 4 - High-voltage Cycle Testing Procedure</SectionTitle>
+      <Number>152</Number>
+      <Text>Connect all cables to the UUT as shown.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>J1
+J3
+J4
+J7
+J8</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.9</Section>
+      <SectionTitle>Test 4 - High-voltage Cycle Testing Procedure</SectionTitle>
+      <Number>153</Number>
+      <Text>Slide the safety cover over the test fixture.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã đóng nắp an toàn</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.9</Section>
+      <SectionTitle>Test 4 - High-voltage Cycle Testing Procedure</SectionTitle>
+      <Number>154</Number>
+      <Text>Switch ON the power transformer.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã bật biến áp</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.9</Section>
+      <SectionTitle>Test 4 - High-voltage Cycle Testing Procedure</SectionTitle>
+      <Number>155</Number>
+      <Text>In the XY5+ Programmer/Tester program press the High Voltage button, or on the test computer desktop double-click on the "XY5PwrCycleTest" icon.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã chạy XY5PwrCycleTest (hoặc nút High Voltage)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.9</Section>
+      <SectionTitle>Test 4 - High-voltage Cycle Testing Procedure</SectionTitle>
+      <Number>156</Number>
+      <Text>The power cycling test will take approximately 10 minutes. When finished, there is a 220 second countdown before the board can be handled. Wait until 220 second count has finished before removing the UUT. Verify that LED DS3 is not illuminated before removing the safety cover.</Text>
+      <StopOnFail>true</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="InstructionModule">
+          <Text>ĐIỆN ÁP CAO vẫn còn trên board sau khi tắt. Chờ hết 220 giây và DS3 tắt rồi mới mở nắp.</Text>
+          <Style>Warning</Style>
+          <RequireAck>true</RequireAck>
+        </StepModule>
+        <StepModule xsi:type="ConfirmModule">
+          <Question>Phần mềm XY5PwrCycleTest báo test xong, KẾT QUẢ ĐẠT?</Question>
+          <ExpectYes>true</ExpectYes>
+          <YesText>CÓ</YesText>
+          <NoText>KHÔNG</NoText>
+        </StepModule>
+        <StepModule xsi:type="DelayModule">
+          <Seconds>220</Seconds>
+          <Message>Chờ xả điện áp cao – KHÔNG mở nắp</Message>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS3 (board)=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.9</Section>
+      <SectionTitle>Test 4 - High-voltage Cycle Testing Procedure</SectionTitle>
+      <Number>157</Number>
+      <Text>After the test and countdown have completed, switch OFF power transformer. Slide the safety cover away from the test fixture.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Đã tắt biến áp
+Đã mở nắp an toàn
+Đã lấy UUT ra</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+  </Steps>
+</TestProcedure>

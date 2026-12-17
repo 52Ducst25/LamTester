@@ -1,0 +1,2571 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestProcedure xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>LAM007</Name>
+  <PartNumber>810-231016-007</PartNumber>
+  <DocumentRef>TPI 510-231016-007 rev B (Draft V5)</DocumentRef>
+  <Description>PCBA,INTFC,CTRL,VORTEX,XY5+ – functional test, TPI steps 34–148 (without PSoC/FPGA programming, steps 1–33, and the high voltage test 9.9). +24 V / 5 A from the OWON SP6101 to J7. COM commands to the UUT are typed into Termite automatically.</Description>
+  <Steps>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>34</Number>
+      <Text>Connect P10, P12 &amp; P17 using adapter cable to J10, J12 &amp; J17, respectively.</Text>
+      <Note>This procedure starts at step 34: the PSoC and the FPGA of the board are already programmed (TPI steps 1–33). The program switches the power supply output OFF before the cables are connected; step 36 sets 24 V / 5 A and switches it ON.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>ESD wrist strap on and grounded
+OWON power cable (+24 V) connected to J7, correct polarity
+RS232-USB cable connected to the PC
+P10 → J10
+P12 → J12 (with RS232 cable: pins 48, 49, 50)
+P17 → J17</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>35</Number>
+      <Text>Close switch S24.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>S24 ON (closed)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>36</Number>
+      <Text>Turn ON +24VDC power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>37–38</Number>
+      <Text>Serial port settings: COMx (serial cable connected to pins 48 and 49 of J12), 19200 N-8-1.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="InstructionModule">
+          <Text>The program opens Termite with these settings in the next step, types the command and reads the reply. The COM port is selected in Settings (Admin).</Text>
+          <Style>Note</Style>
+          <RequireAck>false</RequireAck>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>39–40</Number>
+      <Text>Type GET_BOARD_VERSION and press enter. The correct response is shown in Figure 16 (hardware version 7).</Text>
+      <Note>No reply: check the COM port, the RS232 cable on P12 (pins 48/49/50), S24 is ON, SW1/SW2.</Note>
+      <StopOnFail>true</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="SerialCommandModule">
+          <Command>GET_BOARD_VERSION</Command>
+          <ExpectPattern>VERSION\s*[:=]?\s*7\b</ExpectPattern>
+          <ExpectText>VERSION = 7</ExpectText>
+          <EndMarker>_RDY</EndMarker>
+          <TimeoutMs>3000</TimeoutMs>
+          <SimulatedResponse>ACK
+VERSION=7
+_RDY
+</SimulatedResponse>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>41–42</Number>
+      <Text>Type RQ_VERSION and press enter. The correct response is shown in Figure 17 (Robot version 2.00).</Text>
+      <StopOnFail>true</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="SerialCommandModule">
+          <Command>RQ_VERSION</Command>
+          <ExpectPattern>VERSION\s*[:=]?\s*2\.00</ExpectPattern>
+          <ExpectText>Robot uC VERSION 2.00</ExpectText>
+          <EndMarker>_RDY</EndMarker>
+          <TimeoutMs>3000</TimeoutMs>
+          <SimulatedResponse>ACK
+Robot uC VERSION 2.00
+_RDY
+</SimulatedResponse>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>43</Number>
+      <Text>Set the switches SW1 and SW2 to RUN position.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SW1 in RUN position
+SW2 in RUN position</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>44</Number>
+      <Text>Turn OFF switch S24.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>S24 OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.1.3</Section>
+      <SectionTitle>Testing U39, U33 Hardware and Robot Versions</SectionTitle>
+      <Number>45</Number>
+      <Text>Turn OFF the +24VDC power and disconnect all cables from UUT.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>All cables disconnected from the UUT</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>45A</Number>
+      <Text>Setup before step 46 (not in TPI – from hand-over document).</Text>
+      <Note>TPI step 45 removes all cables, but step 46 uses SA/SB on the plugs: connect the 3 plugs and the power cable to J7 again (step 47 switches the power ON). All 3 plugs stay connected until step 148. Do NOT remove P17 in between (+24V_TOOL is only supplied through P17).</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Preparation</Title>
+          <Items>Connect P10 → J10, P12 → J12, P17 → J17 again
+Connect the OWON power cable (+24 V) to J7 again, correct polarity
+All switches on the plugs OFF, SB in P3
+Flying wires INTLK (P17) and VAC (P12) insulated, not clipped
+SW1, SW2 in RUN position</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>46</Number>
+      <Text>Turn switch SA into the OFF position and turn switch SB to the P3 (24V) position on the fixture.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SA OFF
+SB in P3 (24V)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>47</Number>
+      <Text>Turn ON the Power Supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>48</Number>
+      <Text>Check LED DS27 turns ON Yellow.</Text>
+      <Note>DS27 in this section is the LED on the BOARD.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>OFF,YELLOW,GREEN</Options>
+          <Items>DS27 (board)=YELLOW</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>49</Number>
+      <Text>Check the continuity between Pin# 21 and Pin# 25 of J12 connector, it should be OPEN.</Text>
+      <Note>Measure on the 2 pins of switch SA on P12 (pin 1 = J12 pin 21, pin 2 = J12 pin 25). Continuity range.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>OPEN,SHORT</Options>
+          <Items>J12 pin 21 – pin 25=OPEN</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>50</Number>
+      <Text>Turn switch SB to the P1 (0V) position and turn ON switch SA.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SB in P1 (0V)
+SA ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>51</Number>
+      <Text>Check LED DS27 turns ON Green.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>OFF,YELLOW,GREEN</Options>
+          <Items>DS27 (board)=GREEN</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>52</Number>
+      <Text>Check the continuity between Pin# 21 and Pin# 25 of J12 connector, it should be SHORT.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>OPEN,SHORT</Options>
+          <Items>J12 pin 21 – pin 25=SHORT</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>53</Number>
+      <Text>Turn switch SB back to the P3 (24V) position and turn OFF switch SA.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SB in P3 (24V)
+SA OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>54</Number>
+      <Text>Switch S19 – S22 are in the ON position and DS3, DS4, DS9, DS10 are ON.</Text>
+      <Note>S19–S22 are on P17. DS3–DS14 are LEDs on P12.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>S19, S20, S21, S22 ON</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS3 (P12)=ON
+DS4 (P12)=ON
+DS9 (P12)=ON
+DS10 (P12)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>55</Number>
+      <Text>Turn switch S23 ON and DS5 – DS8 and DS11 – DS14 are on.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>S23 ON</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS5 (P12)=ON
+DS6 (P12)=ON
+DS7 (P12)=ON
+DS8 (P12)=ON
+DS11 (P12)=ON
+DS12 (P12)=ON
+DS13 (P12)=ON
+DS14 (P12)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>56</Number>
+      <Text>Turn switch SA into the ON position.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SA ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>57</Number>
+      <Text>Check LED DS3 - DS12 turns OFF.</Text>
+      <Note>The TPI lists DS3–DS12 only; DS13 and DS14 are recorded here as well.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS3 (P12)=OFF
+DS4 (P12)=OFF
+DS5 (P12)=OFF
+DS6 (P12)=OFF
+DS7 (P12)=OFF
+DS8 (P12)=OFF
+DS9 (P12)=OFF
+DS10 (P12)=OFF
+DS11 (P12)=OFF
+DS12 (P12)=OFF
+DS13 (P12)=OFF
+DS14 (P12)=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.2</Section>
+      <SectionTitle>Testing U41 to U45, U57, K12 relay</SectionTitle>
+      <Number>58</Number>
+      <Text>Turn OFF switch SA and the Power Supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SA OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>59</Number>
+      <Text>Turn ON switch SE.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SE ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>60</Number>
+      <Text>Short Pin# 16, 18 to Pin# 15 of J13 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>J13 pin 16 and pin 18 connected to pin 15</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>61</Number>
+      <Text>Turn ON the power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>62</Number>
+      <Text>Check LED DS17 to DS 28 turns ON.</Text>
+      <Note>DS17–DS28 in this section are the LEDs on P17.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS17 (P17)=ON
+DS18 (P17)=ON
+DS19 (P17)=ON
+DS20 (P17)=ON
+DS21 (P17)=ON
+DS22 (P17)=ON
+DS23 (P17)=ON
+DS24 (P17)=ON
+DS25 (P17)=ON
+DS26 (P17)=ON
+DS27 (P17)=ON
+DS28 (P17)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>63</Number>
+      <Text>Turn ON switch SA.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SA ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>64</Number>
+      <Text>Check LED DS17 to DS 28 turns OFF.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS17 (P17)=OFF
+DS18 (P17)=OFF
+DS19 (P17)=OFF
+DS20 (P17)=OFF
+DS21 (P17)=OFF
+DS22 (P17)=OFF
+DS23 (P17)=OFF
+DS24 (P17)=OFF
+DS25 (P17)=OFF
+DS26 (P17)=OFF
+DS27 (P17)=OFF
+DS28 (P17)=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>65</Number>
+      <Text>Turn OFF the power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>66</Number>
+      <Text>Remove the short from Pin# 16, 18 and Pin# 15 of J13 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Short J13 pin 16, 18 – pin 15 removed</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>67</Number>
+      <Text>Turn OFF switch SE and SA.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>SE OFF
+SA OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.3</Section>
+      <SectionTitle>Testing U7 to U17 and K13 relay</SectionTitle>
+      <Number>68</Number>
+      <Text>Turn ON the Power Supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="InstructionModule">
+          <Text>BEFORE THE FPGA TEST (U32 has been blown in section 9.4 before): no jumper on J13, J14, J16; no flying wire clipped; no probe touching the board.</Text>
+          <Style>Warning</Style>
+          <RequireAck>true</RequireAck>
+        </StepModule>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Check before section 9.4</Title>
+          <Items>No jumper on J13, J14, J16
+Flying wires INTLK and VAC insulated, not clipped
+S1–S23 on P17 all OFF
+SA OFF, SB in P3</Items>
+        </StepModule>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>69–74</Number>
+      <Text>Follow the table for the switch combination to test the FPGA. The latch switch AL needs to be toggled for the address bus to be latched in the FPGA. A0 - A5 is the address selection switch. Output can be visualized on OUT1 and OUT2. Change switch SB position to P3 for 24V and to P1 for GND.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="InstructionModule">
+          <Text>Address switches A0–A5 on P10: ON = bit 0, OFF = bit 1.
+Latch the address: toggle AL  OFF → ON → OFF.
+OUT1 and OUT2 are the 2 LEDs on P10.  SA is on P12.  SB and S1–S23 are on P17.
+SW-Dn in the TPI = switch Sn on P17 (J17 pin n) – waiting for confirmation by the customer.
+Each test case is one step: set the address, latch AL, then do line by line and select the OUT1/OUT2 state that you see.</Text>
+          <Style>Note</Style>
+          <RequireAck>false</RequireAck>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 1</Number>
+      <Text>FPGA logic test case 1: address 1, data switch SW-D1.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 1</Title>
+          <Items>P10: A5 ON   A4 ON   A3 ON   A2 ON   A1 ON   A0 OFF
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D1 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D1 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D1 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D1 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 2</Number>
+      <Text>FPGA logic test case 2: address 2, data switch SW-D2.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 2</Title>
+          <Items>P10: A5 ON   A4 ON   A3 ON   A2 ON   A1 OFF   A0 ON
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D2 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D2 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D2 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D2 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 3</Number>
+      <Text>FPGA logic test case 3: address 3, data switch SW-D3.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 3</Title>
+          <Items>P10: A5 ON   A4 ON   A3 ON   A2 ON   A1 OFF   A0 OFF
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D3 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D3 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D3 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D3 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 4</Number>
+      <Text>FPGA logic test case 4: address 4, data switch SW-D4.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 4</Title>
+          <Items>P10: A5 ON   A4 ON   A3 ON   A2 OFF   A1 ON   A0 ON
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D4 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D4 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D4 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D4 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 5</Number>
+      <Text>FPGA logic test case 5: address 5, data switch SW-D5.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 5</Title>
+          <Items>P10: A5 ON   A4 ON   A3 ON   A2 OFF   A1 ON   A0 OFF
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D5 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D5 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D5 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D5 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 6</Number>
+      <Text>FPGA logic test case 6: address 6, data switch SW-D6.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 6</Title>
+          <Items>P10: A5 ON   A4 ON   A3 ON   A2 OFF   A1 OFF   A0 ON
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D6 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D6 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D6 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D6 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 7</Number>
+      <Text>FPGA logic test case 7: address 7, data switch SW-D7.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 7</Title>
+          <Items>P10: A5 ON   A4 ON   A3 ON   A2 OFF   A1 OFF   A0 OFF
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D7 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D7 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D7 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D7 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 8</Number>
+      <Text>FPGA logic test case 8: address 8, data switch SW-D8.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 8</Title>
+          <Items>P10: A5 ON   A4 ON   A3 OFF   A2 ON   A1 ON   A0 ON
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D8 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D8 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D8 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D8 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 9</Number>
+      <Text>FPGA logic test case 9: address 9, data switch SW-D9.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 9</Title>
+          <Items>P10: A5 ON   A4 ON   A3 OFF   A2 ON   A1 ON   A0 OFF
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D9 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D9 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D9 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D9 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 10</Number>
+      <Text>FPGA logic test case 10: address 10, data switch SW-D10.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 10</Title>
+          <Items>P10: A5 ON   A4 ON   A3 OFF   A2 ON   A1 OFF   A0 ON
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D10 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D10 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D10 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D10 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 11</Number>
+      <Text>FPGA logic test case 11: address 11, data switch SW-D11.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 11</Title>
+          <Items>P10: A5 ON   A4 ON   A3 OFF   A2 ON   A1 OFF   A0 OFF
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D11 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D11 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D11 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D11 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 12</Number>
+      <Text>FPGA logic test case 12: address 12, data switch SW-D12.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 12</Title>
+          <Items>P10: A5 ON   A4 ON   A3 OFF   A2 OFF   A1 ON   A0 ON
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D12 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D12 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D12 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D12 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 13</Number>
+      <Text>FPGA logic test case 13: address 13, data switch SW-D13.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 13</Title>
+          <Items>P10: A5 ON   A4 ON   A3 OFF   A2 OFF   A1 ON   A0 OFF
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D13 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D13 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D13 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D13 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 14</Number>
+      <Text>FPGA logic test case 14: address 14, data switch SW-D14.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 14</Title>
+          <Items>P10: A5 ON   A4 ON   A3 OFF   A2 OFF   A1 OFF   A0 ON
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D14 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D14 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D14 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D14 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 15</Number>
+      <Text>FPGA logic test case 15: address 15, data switch SW-D15.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 15</Title>
+          <Items>P10: A5 ON   A4 ON   A3 OFF   A2 OFF   A1 OFF   A0 OFF
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D15 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D15 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D15 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D15 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 16</Number>
+      <Text>FPGA logic test case 16: address 16, data switch SW-D16.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 16</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 ON   A2 ON   A1 ON   A0 ON
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D16 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D16 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D16 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D16 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 17</Number>
+      <Text>FPGA logic test case 17: address 17, data switch SW-D17.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 17</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 ON   A2 ON   A1 ON   A0 OFF
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D17 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D17 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D17 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D17 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 18</Number>
+      <Text>FPGA logic test case 18: address 18, data switch SW-D18.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 18</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 ON   A2 ON   A1 OFF   A0 ON
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D18 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D18 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D18 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D18 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 19</Number>
+      <Text>FPGA logic test case 19: address 19, data switch SW-D19.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 19</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 ON   A2 ON   A1 OFF   A0 OFF
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D19 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D19 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D19 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D19 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 20</Number>
+      <Text>FPGA logic test case 20: address 20, data switch SW-D20.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 20</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 ON   A2 OFF   A1 ON   A0 ON
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D20 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D20 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D20 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D20 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 21</Number>
+      <Text>FPGA logic test case 21: address 21, data switch SW-D21.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 21</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 ON   A2 OFF   A1 ON   A0 OFF
+Toggle AL: OFF → ON → OFF
+All other SW-D switches (S1–S23 on P17) OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SA OFF · SB P3 · SW-D21 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA OFF · SB P3 · SW-D21 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SA ON · SB P1 · SW-D21 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SA ON · SB P1 · SW-D21 OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 22</Number>
+      <Text>FPGA logic test case 22: address 24, data switches SW-D2 &amp; SW-D3.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 24</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 OFF   A2 ON   A1 ON   A0 ON
+Toggle AL: OFF → ON → OFF
+SA OFF, SB in P3
+All other SW-D switches OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D2 OFF &amp; SW-D3 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D2 ON &amp; SW-D3 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D2 ON &amp; SW-D3 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D2 OFF &amp; SW-D3 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D2 OFF &amp; SW-D3 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 23</Number>
+      <Text>FPGA logic test case 23: address 25, data switches SW-D5 &amp; SW-D6.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 25</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 OFF   A2 ON   A1 ON   A0 OFF
+Toggle AL: OFF → ON → OFF
+SA OFF, SB in P3
+All other SW-D switches OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D5 OFF &amp; SW-D6 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D5 ON &amp; SW-D6 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D5 ON &amp; SW-D6 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D5 OFF &amp; SW-D6 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D5 OFF &amp; SW-D6 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 24</Number>
+      <Text>FPGA logic test case 24: address 26, data switches SW-D9 &amp; SW-D10.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 26</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 OFF   A2 ON   A1 OFF   A0 ON
+Toggle AL: OFF → ON → OFF
+SA OFF, SB in P3
+All other SW-D switches OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D9 OFF &amp; SW-D10 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D9 ON &amp; SW-D10 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D9 ON &amp; SW-D10 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D9 OFF &amp; SW-D10 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D9 OFF &amp; SW-D10 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 25</Number>
+      <Text>FPGA logic test case 25: address 27, data switches SW-D11 &amp; SW-D12.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 27</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 OFF   A2 ON   A1 OFF   A0 OFF
+Toggle AL: OFF → ON → OFF
+SA OFF, SB in P3
+All other SW-D switches OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D11 OFF &amp; SW-D12 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D11 ON &amp; SW-D12 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D11 ON &amp; SW-D12 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D11 OFF &amp; SW-D12 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D11 OFF &amp; SW-D12 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 26</Number>
+      <Text>FPGA logic test case 26: address 28, data switches SW-D1 &amp; SW-D2.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 28</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 OFF   A2 OFF   A1 ON   A0 ON
+Toggle AL: OFF → ON → OFF
+SA OFF, SB in P3
+All other SW-D switches OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D1 OFF &amp; SW-D2 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D1 ON &amp; SW-D2 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D1 ON &amp; SW-D2 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D1 OFF &amp; SW-D2 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D1 OFF &amp; SW-D2 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 27</Number>
+      <Text>FPGA logic test case 27: address 29, data switches SW-D3 &amp; SW-D4.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 29</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 OFF   A2 OFF   A1 ON   A0 OFF
+Toggle AL: OFF → ON → OFF
+SA OFF, SB in P3
+All other SW-D switches OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D3 OFF &amp; SW-D4 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D3 ON &amp; SW-D4 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D3 ON &amp; SW-D4 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D3 OFF &amp; SW-D4 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D3 OFF &amp; SW-D4 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 28</Number>
+      <Text>FPGA logic test case 28: address 30, data switches SW-D7 &amp; SW-D8.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 30</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 OFF   A2 OFF   A1 OFF   A0 ON
+Toggle AL: OFF → ON → OFF
+SA OFF, SB in P3
+All other SW-D switches OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D7 OFF &amp; SW-D8 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D7 ON &amp; SW-D8 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D7 ON &amp; SW-D8 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D7 OFF &amp; SW-D8 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D7 OFF &amp; SW-D8 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 29</Number>
+      <Text>FPGA logic test case 29: address 31, data switches SW-D10 &amp; SW-D11.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 31</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 OFF   A2 OFF   A1 OFF   A0 OFF
+Toggle AL: OFF → ON → OFF
+SA OFF, SB in P3
+All other SW-D switches OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D10 OFF &amp; SW-D11 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D10 ON &amp; SW-D11 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D10 ON &amp; SW-D11 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D10 OFF &amp; SW-D11 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D10 OFF &amp; SW-D11 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 30</Number>
+      <Text>FPGA logic test case 30: address 32, data switches SW-D13 &amp; SW-D14.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 32</Title>
+          <Items>P10: A5 OFF   A4 ON   A3 ON   A2 ON   A1 ON   A0 ON
+Toggle AL: OFF → ON → OFF
+SA OFF, SB in P3
+All other SW-D switches OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D13 OFF &amp; SW-D14 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D13 ON &amp; SW-D14 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D13 ON &amp; SW-D14 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D13 OFF &amp; SW-D14 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D13 OFF &amp; SW-D14 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 31</Number>
+      <Text>FPGA logic test case 31: address 33, data switches SW-D15 &amp; SW-D16.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 33</Title>
+          <Items>P10: A5 OFF   A4 ON   A3 ON   A2 ON   A1 ON   A0 OFF
+Toggle AL: OFF → ON → OFF
+SA OFF, SB in P3
+All other SW-D switches OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D15 OFF &amp; SW-D16 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D15 ON &amp; SW-D16 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D15 ON &amp; SW-D16 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D15 OFF &amp; SW-D16 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D15 OFF &amp; SW-D16 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 32</Number>
+      <Text>FPGA logic test case 32: address 34, data switches SW-D17 &amp; SW-D18.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 34</Title>
+          <Items>P10: A5 OFF   A4 ON   A3 ON   A2 ON   A1 OFF   A0 ON
+Toggle AL: OFF → ON → OFF
+SA OFF, SB in P3
+All other SW-D switches OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D17 OFF &amp; SW-D18 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D17 ON &amp; SW-D18 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D17 ON &amp; SW-D18 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D17 OFF &amp; SW-D18 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D17 OFF &amp; SW-D18 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>74 · case 33</Number>
+      <Text>FPGA logic test case 33: address 35, data switches SW-D19 &amp; SW-D20.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 35</Title>
+          <Items>P10: A5 OFF   A4 ON   A3 ON   A2 ON   A1 OFF   A0 OFF
+Toggle AL: OFF → ON → OFF
+SA OFF, SB in P3
+All other SW-D switches OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>SW-D19 OFF &amp; SW-D20 OFF &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D19 ON &amp; SW-D20 OFF &gt;&gt; OUT1=ON, OUT2=ON
+SW-D19 ON &amp; SW-D20 ON &gt;&gt; OUT1=OFF, OUT2=OFF
+SW-D19 OFF &amp; SW-D20 ON &gt;&gt; OUT1=ON, OUT2=ON
+SW-D19 OFF &amp; SW-D20 OFF &gt;&gt; OUT1=OFF, OUT2=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>75 · mapper 1</Number>
+      <Text>Mapper test case 1: address 22, SW MAPPER B.</Text>
+      <Note>The TPI result sheet says address 22 = MAPPER A, 23 = MAPPER B (the opposite of the table in step 75). Follow the table of step 75 and record which switch really changes OUT.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 22</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 ON   A2 OFF   A1 OFF   A0 ON
+Toggle AL: OFF → ON → OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>MAPPER_B ON &gt;&gt; OUT1=OFF, OUT2=OFF
+MAPPER_B OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>MAPPER_A,MAPPER_B,NO CHANGE</Options>
+          <Items>Switch that really changes OUT=</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>75 · mapper 2</Number>
+      <Text>Mapper test case 2: address 23, SW MAPPER A.</Text>
+      <Note>The TPI result sheet says address 22 = MAPPER A, 23 = MAPPER B (the opposite of the table in step 75). Follow the table of step 75 and record which switch really changes OUT.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title>Set address 23</Title>
+          <Items>P10: A5 ON   A4 OFF   A3 ON   A2 OFF   A1 OFF   A0 OFF
+Toggle AL: OFF → ON → OFF</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title>OUT1 / OUT2 on P10</Title>
+          <Options>ON,OFF</Options>
+          <Items>MAPPER_A ON &gt;&gt; OUT1=OFF, OUT2=OFF
+MAPPER_A OFF &gt;&gt; OUT1=ON, OUT2=ON</Items>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>MAPPER_A,MAPPER_B,NO CHANGE</Options>
+          <Items>Switch that really changes OUT=</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>76</Number>
+      <Text>After validation of the FPGA logic, bring back switch position A0 to A5, SA to OFF position and SB to P3 position then power cycle the UUT.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>A0–A5 back in the initial position (ON)
+MAPPER_A, MAPPER_B, AL OFF
+S1–S23 OFF
+SA OFF, SB in P3</Items>
+        </StepModule>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>PowerCycle</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>77</Number>
+      <Text>Check the voltage at Pin# 5 with ref to Pin# 14 of J13 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J13 pin 5 to pin 14</Label>
+          <Hint>Meter in the DC V range (NOT in a current range). Place the probes carefully: touching the +24V pin (J13 pin 1) by mistake can destroy U32. P10 must be connected.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>78</Number>
+      <Text>Check the voltage at Pin# 6 with ref to Pin# 14 of J13 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J13 pin 6 to pin 14</Label>
+          <Hint>Meter in the DC V range (NOT in a current range). Place the probes carefully: touching the +24V pin (J13 pin 1) by mistake can destroy U32. P10 must be connected.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>79</Number>
+      <Text>Check the voltage at Pin# 11 with ref to Pin# 14 of J13 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J13 pin 11 to pin 14</Label>
+          <Hint>Meter in the DC V range (NOT in a current range). Place the probes carefully: touching the +24V pin (J13 pin 1) by mistake can destroy U32. P10 must be connected.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>80</Number>
+      <Text>Check the voltage at Pin# 12 with ref to Pin# 14 of J13 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J13 pin 12 to pin 14</Label>
+          <Hint>Meter in the DC V range (NOT in a current range). Place the probes carefully: touching the +24V pin (J13 pin 1) by mistake can destroy U32. P10 must be connected.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>81</Number>
+      <Text>Check the voltage at Pin# 5 with ref to Pin# 14 of J14 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J14 pin 5 to pin 14</Label>
+          <Hint>Meter in the DC V range (NOT in a current range). Place the probes carefully: touching the +24V pin (J13 pin 1) by mistake can destroy U32. P10 must be connected.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>82</Number>
+      <Text>Check the voltage at Pin# 6 with ref to Pin# 14 of J14 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J14 pin 6 to pin 14</Label>
+          <Hint>Meter in the DC V range (NOT in a current range). Place the probes carefully: touching the +24V pin (J13 pin 1) by mistake can destroy U32. P10 must be connected.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>83</Number>
+      <Text>Check the voltage at Pin# 11 with ref to Pin# 14 of J14 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J14 pin 11 to pin 14</Label>
+          <Hint>Meter in the DC V range (NOT in a current range). Place the probes carefully: touching the +24V pin (J13 pin 1) by mistake can destroy U32. P10 must be connected.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>84</Number>
+      <Text>Check the voltage at Pin# 12 with ref to Pin# 14 of J14 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J14 pin 12 to pin 14</Label>
+          <Hint>Meter in the DC V range (NOT in a current range). Place the probes carefully: touching the +24V pin (J13 pin 1) by mistake can destroy U32. P10 must be connected.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>85</Number>
+      <Text>Check the voltage at Pin# 5 with ref to Pin# 8 of J16 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J16 pin 5 to pin 8</Label>
+          <Hint>Meter in the DC V range (NOT in a current range). Place the probes carefully: touching the +24V pin (J13 pin 1) by mistake can destroy U32. P10 must be connected.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.4</Section>
+      <SectionTitle>FPGA logic test (U46–U56, U27)</SectionTitle>
+      <Number>86</Number>
+      <Text>Check the voltage at Pin# 6 with ref to Pin# 8 of J16 connector, it should be 20 to 24VDC.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J16 pin 6 to pin 8</Label>
+          <Hint>Meter in the DC V range (NOT in a current range). Place the probes carefully: touching the +24V pin (J13 pin 1) by mistake can destroy U32. P10 must be connected.</Hint>
+          <Unit>V</Unit>
+          <Min>20</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>87</Number>
+      <Text>Short Pin# 24 to Pin# 25 of J17 connector.</Text>
+      <Note>Plug P17 is connected: use the FLYING WIRE INTLK (soldered to P17 pin 24) and clip it to SB pin 3 (+24V).</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Flying wire INTLK clipped to SB pin 3</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>88</Number>
+      <Text>Turn ON the Power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>89</Number>
+      <Text>Measure the resistance between Pin#1 of J1 connector and Pin# 1 of J3 connector, it should be zero ohms.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J1 pin 1 – J3 pin 1</Label>
+          <Hint />
+          <Unit>Ω</Unit>
+          <Min>0</Min>
+          <Max>1</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>90</Number>
+      <Text>Measure the resistance between Pin# 2 of J1 connector and Pin# 2 of J3 connector, it should be zero ohms.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J1 pin 2 – J3 pin 2</Label>
+          <Hint />
+          <Unit>Ω</Unit>
+          <Min>0</Min>
+          <Max>1</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>91</Number>
+      <Text>Check LEDs DS1 turn ON.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS1 (board)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>92</Number>
+      <Text>Remove the short between Pin# 24 and Pin# 25 of J17 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Flying wire INTLK removed (wire end insulated)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>93</Number>
+      <Text>Measure the resistance between Pin#1 of J1 connector and Pin# 1 of J3 connector, it should be OPEN.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>OPEN,SHORT</Options>
+          <Items>J1 pin 1 – J3 pin 1=OPEN</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>94</Number>
+      <Text>Measure the resistance between Pin# 2 of J1 connector and Pin# 2 of J3 connector, it should be OPEN.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>OPEN,SHORT</Options>
+          <Items>J1 pin 2 – J3 pin 2=OPEN</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>95</Number>
+      <Text>Check LEDs DS1 turns OFF.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS1 (board)=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.5</Section>
+      <SectionTitle>K1, K2, K3 and K23 relay testing</SectionTitle>
+      <Number>96</Number>
+      <Text>Short Pin# 24 to Pin# 25 of J17 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Flying wire INTLK clipped to SB pin 3 again (keep it clipped until the end of section 9.6)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>97</Number>
+      <Text>Measure the resistance between Pin# 5 of J3 connector and Pin# 1 of J21 connector it should be 100K Ohms.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J3 pin 5 – J21 pin 1</Label>
+          <Hint>Enter the value in kΩ.</Hint>
+          <Unit>kΩ</Unit>
+          <Min>95</Min>
+          <Max>105</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>98</Number>
+      <Text>Turn OFF the power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>99</Number>
+      <Text>Measure the resistance between Pin# 5 of J3 connector and Pin# 1 of J21 connector it should be OPEN.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>OPEN,SHORT</Options>
+          <Items>J3 pin 5 – J21 pin 1=OPEN</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>100</Number>
+      <Text>Turn ON the power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>101</Number>
+      <Text>Check LED DS5, DS6, DS28 and DS29 are in OFF condition.</Text>
+      <Note>DS5, DS6, DS28, DS29 in this section are the LEDs on the BOARD.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS5 (board)=OFF
+DS6 (board)=OFF
+DS28 (board)=OFF
+DS29 (board)=OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>102</Number>
+      <Text>Short Pin# 23 to Pin# 22 of J13 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>J13 pin 23 – pin 22 connected</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>103</Number>
+      <Text>Check LED DS5, DS6 turns ON.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS5 (board)=ON
+DS6 (board)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>104</Number>
+      <Text>Short Pin# 25 to Pin# 24 of J13 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>J13 pin 25 – pin 24 connected</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>105</Number>
+      <Text>Check LED DS28, DS29 turns ON.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS28 (board)=ON
+DS29 (board)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>106</Number>
+      <Text>Measure the resistance between Pin# 5 of J4 connector and Pin# 1 of J6 connector it should be Zero ohms.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J4 pin 5 – J6 pin 1</Label>
+          <Hint />
+          <Unit>Ω</Unit>
+          <Min>0</Min>
+          <Max>1</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>107</Number>
+      <Text>Turn OFF the power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>108</Number>
+      <Text>Measure the resistance between Pin# 5 of J4 connector and Pin# 1 of J6 connector it should be OPEN.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>OPEN,SHORT</Options>
+          <Items>J4 pin 5 – J6 pin 1=OPEN</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>109</Number>
+      <Text>Connect Pin# 24 to Pin# 25 of J17 for energizing K8 relay.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Flying wire INTLK is still clipped to SB pin 3</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>110</Number>
+      <Text>Turn ON the Power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>111</Number>
+      <Text>Check the LED DS13 glows.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS13 (board)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>112</Number>
+      <Text>Measure the resistance between Pin# 2 and Pin# 26 of J10 connector it should be Zero ohms.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J10 pin 2 – pin 26</Label>
+          <Hint>Measure at the solder cup of pin 2 of P10 (P10 is connected).</Hint>
+          <Unit>Ω</Unit>
+          <Min>0</Min>
+          <Max>1</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>113</Number>
+      <Text>Connect Pin# 16 of J14 to Pin# 17 (GND) of J14 for energizing K9 relay.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>J14 pin 16 – pin 17 (GND) connected</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>114</Number>
+      <Text>Check LED DS14 glows.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS14 (board)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>115</Number>
+      <Text>Check the voltage at Pin# 1 of J15 connector with respect to GND it should be 24V.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J15 pin 1 to GND</Label>
+          <Hint />
+          <Unit>V</Unit>
+          <Min>23</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>116</Number>
+      <Text>Disconnect Pin# 16 of J14 from Pin# 17 (GND) of J14.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Wire J14 pin 16 – pin 17 removed</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>117</Number>
+      <Text>Check the voltage at Pin# 1 of J15 connector with respect to GND it should be 0V.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J15 pin 1 to GND</Label>
+          <Hint />
+          <Unit>V</Unit>
+          <Min>0</Min>
+          <Max>1</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>118</Number>
+      <Text>Connect Pin# 12, 36 to Pin# 25 of J12 connector energizing K10 and K11 relay.</Text>
+      <Note>Plug P12 is connected: use the FLYING WIRE VAC (soldered to P12 pins 12 + 36) and clip it to SA pin 2 (GND).</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Flying wire VAC clipped to SA pin 2</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>119</Number>
+      <Text>Check LED DS15, DS16 turns ON.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>DS15 (board)=ON
+DS16 (board)=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>120</Number>
+      <Text>Measure the Voltage at Pin# 8 of J20 with respect to GND, it should be around 24V.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J20 pin 8 to GND</Label>
+          <Hint />
+          <Unit>V</Unit>
+          <Min>23</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>121</Number>
+      <Text>Measure the Voltage at Pin# 5 of J20 with respect to GND, it should be around 24V.</Text>
+      <Note>The TPI result sheet says "Pin# 4, 5 of J20".</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J20 pin 5 to GND</Label>
+          <Hint />
+          <Unit>V</Unit>
+          <Min>23</Min>
+          <Max>24</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>122</Number>
+      <Text>Disconnect Pin# 12, 36 from Pin# 25 of J12 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Flying wire VAC removed (wire end insulated)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>123</Number>
+      <Text>Measure the Voltage at Pin# 8 of J20 with respect to GND, it should be around 0V.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J20 pin 8 to GND</Label>
+          <Hint />
+          <Unit>V</Unit>
+          <Min>0</Min>
+          <Max>1</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>124</Number>
+      <Text>Measure the Voltage at Pin# 5 of J20 with respect to GND, it should be around 0V.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="MeasureModule">
+          <Label>J20 pin 5 to GND</Label>
+          <Hint />
+          <Unit>V</Unit>
+          <Min>0</Min>
+          <Max>1</Max>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.6</Section>
+      <SectionTitle>K4, K6, K8, K9, K10, K11, K14, K15, K16, K17 relay testing</SectionTitle>
+      <Number>125</Number>
+      <Text>Turn OFF the power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>126</Number>
+      <Text>Connect Pin# 9 and 4 to Pin# 6 of J19 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>J19 pin 9 and pin 4 connected to pin 6</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>127</Number>
+      <Text>Connect the resistor and LED to Pin# 1 of J13 connector and Pin# 3 of J13 connector as shown in figure.</Text>
+      <Note>4.7 kΩ resistor in series with an external LED (no plug). LED anode towards J13 pin 1.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>R + LED connected between J13 pin 1 and J13 pin 3</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>128</Number>
+      <Text>Turn ON the power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>129</Number>
+      <Text>Check the LED glows.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>External LED=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>130</Number>
+      <Text>Connect resistor and LED to Pin# 1 of J13 connector and to Pin# 4 of J13 connector as shown in figure.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>R + LED moved to J13 pin 1 and J13 pin 4</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>131</Number>
+      <Text>Check the Led glows.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>External LED=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>132</Number>
+      <Text>Turn OFF the power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>133</Number>
+      <Text>Connect Pin# 20 to Pin# 21 of J13 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>J13 pin 20 – pin 21 connected</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>134</Number>
+      <Text>Connect the resistor and LED to Pin# 10 of J19 connector and Pin# 1 of J20 connector, check the LED glows.</Text>
+      <Note>4.7 kΩ resistor in series with an external LED (no plug). LED anode towards J20 pin 1. The TPI does not say to switch the power ON in this step: the program switches it ON after the LED is connected.</Note>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>R + LED connected between J19 pin 10 and J20 pin 1</Items>
+        </StepModule>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOn</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>ON,OFF</Options>
+          <Items>External LED=ON</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.7</Section>
+      <SectionTitle>Testing U28 and U29</SectionTitle>
+      <Number>135</Number>
+      <Text>Disconnect the resistor LED combination from the UUT connectors.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>R + LED removed
+Wires on J19 (pins 9, 4 – 6) and J13 (pins 20 – 21) removed</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>136</Number>
+      <Text>Connect Fan test assembly 853-234842-003 to J9 and J29 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Fan test assembly 853-234842-003 connected to J9 and J29</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>137</Number>
+      <Text>Verify fans are spinning.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="StateCheckModule">
+          <Title />
+          <Options>SPINNING,STOPPED</Options>
+          <Items>FAN1=SPINNING
+FAN2=SPINNING</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>138</Number>
+      <Text>Close switch S24.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>S24 ON (closed)</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>139–142</Number>
+      <Text>Type GET_FAN_RPM and press enter. Fan 1 and Fan 2 speed should be nonzero.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="SerialCommandModule">
+          <Command>GET_FAN_RPM</Command>
+          <ExpectPattern>Fan\s*1\s*[:=]?\s*[1-9]\d*[\s\S]*?Fan\s*2\s*[:=]?\s*[1-9]\d*</ExpectPattern>
+          <ExpectText>Fan 1 &gt; 0 and Fan 2 &gt; 0</ExpectText>
+          <EndMarker>_RDY</EndMarker>
+          <TimeoutMs>3000</TimeoutMs>
+          <SimulatedResponse>ACK
+Fan1 6000 Fan2 5700
+_RDY
+</SimulatedResponse>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>143</Number>
+      <Text>Remove Fan test assembly 853-234842-003 from J9 and J29 connector.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>Fan test assembly removed from J9 and J29</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>144–145</Number>
+      <Text>Type GET_FAN_RPM and press enter. Fan 1 and Fan 2 speed should be zero.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="SerialCommandModule">
+          <Command>GET_FAN_RPM</Command>
+          <ExpectPattern>Fan\s*1\s*[:=]?\s*0\b[\s\S]*?Fan\s*2\s*[:=]?\s*0\b</ExpectPattern>
+          <ExpectText>Fan 1 = 0 and Fan 2 = 0</ExpectText>
+          <EndMarker>_RDY</EndMarker>
+          <TimeoutMs>3000</TimeoutMs>
+          <SimulatedResponse>ACK
+Fan1 0 Fan2 0
+_RDY
+</SimulatedResponse>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>146</Number>
+      <Text>Note down the readings and observations in the results column.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="InstructionModule">
+          <Text>The program has already recorded the results in the test log.</Text>
+          <Style>Note</Style>
+          <RequireAck>false</RequireAck>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>147</Number>
+      <Text>Turn off the DC power supply.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="PowerSupplyModule">
+          <Action>OutputOff</Action>
+          <Voltage>0</Voltage>
+          <CurrentLimit>0</CurrentLimit>
+          <SettleMs>800</SettleMs>
+          <OffTimeMs>3000</OffTimeMs>
+          <CheckCurrent>false</CheckCurrent>
+          <CurrentMinA>0</CurrentMinA>
+          <CurrentMaxA>3</CurrentMaxA>
+          <AutoRun>true</AutoRun>
+        </StepModule>
+      </Modules>
+    </TestStep>
+    <TestStep>
+      <Section>9.8</Section>
+      <SectionTitle>Fan Test</SectionTitle>
+      <Number>148</Number>
+      <Text>Remove all the connections from UUT.</Text>
+      <StopOnFail>false</StopOnFail>
+      <Modules>
+        <StepModule xsi:type="ChecklistModule">
+          <Title />
+          <Items>P10, P12, P17 removed
+Power cable J7 and RS232 cable removed
+S24 OFF</Items>
+        </StepModule>
+      </Modules>
+    </TestStep>
+  </Steps>
+</TestProcedure>
