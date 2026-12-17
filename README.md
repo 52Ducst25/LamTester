@@ -95,6 +95,8 @@ Bỏ qua bước đổi tên thì Visual Studio báo lỗi *Your local changes�
 
 **Luôn Pull trước khi bắt đầu sửa**, nhất là khi vừa sửa code ở công ty.
 
+Lần đẩy đầu tiên trên mỗi máy, trình duyệt mở trang đăng nhập GitHub: đăng nhập và cho phép một lần, các lần sau không hỏi lại.
+
 - **VS Code:** mở thư mục `C:\Spartronics\LAM` → biểu tượng **Source Control** → ghi vài chữ mô tả → **Commit** → **Sync Changes**.
 - **Visual Studio 2019/2022:** **View → Git Changes** → ghi mô tả → mũi tên cạnh **Commit All** → **Commit All and Push**.
 - **Dòng lệnh** (máy đã cài Git):

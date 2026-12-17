@@ -46,7 +46,7 @@ Trạng thái: ✅ xong và đã kiểm tra · 🔧 đã viết code, chưa ki�
 | 30 | Chỉ 3 module thiết bị: nguồn, DMM, tải điện tử. Mỗi module chọn được model máy đang dùng thật; bỏ bớt module cho dễ dùng | B23 | ✅ (thiết bị giả; chưa thử máy thật, xem C4) |
 | 31 | Bỏ cảnh báo *FPGA U32 has been blown* trước mục 9.4, kể cả trong quy trình đã lưu | B23 | ✅ |
 | 32 | Công cụ soạn chữ ở những chỗ nhập hướng dẫn: in đậm, nghiêng, gạch chân, màu, tô nền, dấu đầu dòng, ký hiệu | B24 | ✅ |
-| 33 | Làm xong thì tự đẩy lên GitHub, kèm hướng dẫn lấy code trên máy mới | B25 | ✅ `README.md` |
+| 33 | Làm xong thì tự đẩy lên GitHub, kèm hướng dẫn lấy code trên máy mới | B25 | ✅ `README.md`. Lần đẩy đầu tiên cần chủ repo đăng nhập GitHub một lần trên máy ở nhà |
 
 ## B. Thứ tự làm
 
@@ -76,7 +76,7 @@ Trạng thái: ✅ xong và đã kiểm tra · 🔧 đã viết code, chưa ki�
 | B22. Module Picture | Chép ảnh vào thư mục `images`, gửi lên ổ chung khi lưu quy trình, kèm ảnh trong Export XML | Bài tự kiểm tra: máy không có đường dẫn gốc vẫn hiện đúng ảnh | ✅ |
 | B23. Module thiết bị gọn lại | Gộp module nguồn OWON và nguồn khác thành **Power supply**; ô **Model** và **Connected to** nằm ngay trong module; nút **Test connection** và **Set up...**; quy trình lưu bằng bản cũ vẫn mở được | Bài tự kiểm tra đạt, quy trình LAM007 chạy như cũ | ✅ |
 | B24. Soạn chữ hướng dẫn | Hộp soạn chữ có nút định dạng; màn hình test hiện đúng định dạng, log và CSV chỉ ghi phần chữ | Bài tự kiểm tra đạt, xem ảnh chụp màn hình | ✅ |
-| B25. Đẩy lên GitHub | Commit, push; sửa README theo các lỗi tìm được khi đọc lại | Lấy code về một thư mục mới từ GitHub thì build được | ✅ |
+| B25. Đẩy lên GitHub | Commit, push; sửa README theo các lỗi tìm được khi đọc lại | Lấy code của commit về một thư mục mới thì build được, bài tự kiểm tra đạt | ✅ 347/347 mục đạt |
 
 ## C. Cần thiết bị thật, chưa kiểm tra được ở đây
 
