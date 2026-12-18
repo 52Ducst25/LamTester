@@ -6,4 +6,4 @@
 #
 # Ví dụ:
 # \\SERVER\LAM007
-Z:\DUC\LAM db
+\\10.60.40.21\Testing\DUC\LAM db
